@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<h1>Projects</h1><ul>{% for p in projects %}<li><a href="{% url 'board' p.pk %}">{{ p.name }}</a></li>{% empty %}<li>No projects assigned. Contact your administrator.</li>{% endfor %}</ul>{% endblock %}

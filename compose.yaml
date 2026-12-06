@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${DB_NAME:-workstead}
+      POSTGRES_USER: ${DB_USER:-workstead}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local-development-only}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  web:
+    build: .
+    ports:
+      - "${PORT:-8094}:8000"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-workstead}
+      DB_USER: ${DB_USER:-workstead}
+      DB_PASSWORD: ${DB_PASSWORD:-local-development-only}
+      SECRET_KEY: ${SECRET_KEY:-local-development-only-not-for-production}
+      DEBUG: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  data:
