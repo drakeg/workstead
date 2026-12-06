@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<a href="{% url 'board' project.pk %}">Back to {{ project.name }}</a><h1>Task details</h1><form method="post">{% csrf_token %}{{ form.as_p }}<button>Save task</button></form>{% endblock %}
