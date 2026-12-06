@@ -1,3 +1,9 @@
 # Releases
 
-Unreleased: initial authenticated board foundation.
+## Unreleased
+- PR #1 merged: initial Django workspace, membership roles, project board, task editing and movement, Compose and initial tests.
+- PR #2 merged: Renovate configuration.
+- Sprint 1 remains in progress; no production-ready release or tagged version is asserted.
+
+## Release policy
+Use semantic versioning; initial pilot target 0.1.0 after Sprint 1 and Sprint 2 acceptance and security gates. Document features, fixes, migrations, compatibility, known issues and rollback. Publish only after verified CI and deployment checks. Preserve data on upgrade; test restoration before destructive migrations.

@@ -1,3 +1,35 @@
-# Backlog
+# Prioritized backlog
 
-Complete Sprint 1 acceptance criteria before release. Add knowledge pages, search, linking, API and MCP.
+Status: ready = actionable; planned = dependency not complete. IDs map to SPRINTS.md. P0 security/build failures interrupt normal work.
+
+| ID | Priority | Status | Deliverable | Depends on |
+|---|---|---|---|---|
+| WS-105 | P0 | Ready | Secure runtime, static assets, health and configuration | Foundation |
+| WS-101 | P1 | Ready | Workspace/project and delegated member management | Foundation |
+| WS-102 | P1 | Ready | Task metadata, assignments, history and detail | WS-101 |
+| WS-103 | P1 | Ready | Persistent board ordering, list, filters | WS-102 |
+| WS-104 | P1 | Ready | Navigation, branding, command palette | WS-101 |
+| KB-201 | P1 | Planned | Knowledge hierarchy | Sprint 1 |
+| KB-202 | P1 | Planned | Document editing and attachments | KB-201 |
+| KB-203 | P1 | Planned | Revisions and publishing | KB-202 |
+| KB-204 | P1 | Planned | Search and cross-links | KB-203 |
+| AG-301 | P1 | Planned | Epics, dependencies, custom workflows | Sprint 2 |
+| AG-302 | P1 | Planned | Sprint lifecycle | AG-301 |
+| AG-303 | P2 | Planned | Delivery reports | AG-302 |
+| IN-401 | P1 | Planned | Team collaboration | Sprint 3 |
+| IN-402 | P1 | Planned | REST API and scoped credentials | Sprint 3 |
+| IN-403 | P1 | Planned | SCM, MCP, CLI and webhooks | IN-402 |
+| IN-404 | P2 | Planned | Concurrent document editing | KB-203 |
+| OP-501 | P1 | Planned | Migration | Sprint 4 |
+| OP-502 | P1 | Planned | Backup/export and branding | Sprint 4 |
+| OP-503 | P1 | Planned | Deployment matrix and hardening | OP-502 |
+| OP-504 | P1 | Planned | Pilot and commercial validation | OP-503 |
+
+## Known gaps
+- Development server, debug mode and default credentials: local testing only.
+- Django admin is global staff administration, not delegated workspace administration.
+- Board movement uses forms; no drag/drop, ordering, task assignment or knowledge pages yet.
+- Browser accessibility and production deployment not verified.
+- License decision and dependency license review outstanding.
+
+Triage new defects by customer impact, security and reproducibility. Record acceptance criteria and evidence before closing.

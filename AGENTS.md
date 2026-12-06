@@ -1,3 +1,11 @@
-# Agent standards
+# Engineering instructions
 
-Test real workflows, preserve tenant isolation, use reviewable PRs, update docs and verified README badges when stack or workflows change. No mandatory hosting provider. Apply anti-AI design review.
+Workstead is a standalone, portable SMB project and knowledge workspace.
+Read SPRINTS.md, BACKLOG.md, DESIGN.md and docs/ARCHITECTURE.md before changing code.
+Build → deploy → test → fix → redeploy → continue. Deliver cohesive feature sets; do not stop at a routine PR or sprint boundary when more authorized work is ready.
+Use branches and reviewable PRs; respect branch protections. Fix broken CI first. Never claim unverified tests or deployments.
+Enforce authorization server-side on every object and mutation; scope queries, search, files and integration tokens to workspace. Add negative tests for cross-tenant access and role escalation.
+Use database-backed accounts, delegated administration and runtime settings for non-secret business configuration. Bootstrap credentials and secrets belong in deployment secret stores. No required paid service. Preserve existing data and support configurable deployment/storage/database choices; advertise only tested targets.
+Apply Creative Studio and Avoid AI Design skills when available; use DESIGN.md as the interface contract. No Mad Mallard header branding. Test real workflows, mobile, keyboard, focus and accessibility.
+Maintain README, SPRINTS, BACKLOG, CONTRIBUTING, RELEASES and relevant docs in every feature PR. Verify actual manifests before adding badges; use dynamic CI/release/license/issues/PR badges and never hardcode passing status. Keep badges compact and avoid duplicates.
+Use semantic versioning once releases begin; document migrations and breaking changes. Do not invent customer feedback or validation.
