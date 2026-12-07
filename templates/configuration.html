@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}
+<h1>Administration · General settings</h1>
+<p>Configure this installation. Changes are stored in the application database.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Save settings</button></form>
+<p><a href="/admin/auth/user/">Manage user accounts</a></p>
+{% endblock %}

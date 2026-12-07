@@ -33,3 +33,7 @@ Status: ready = actionable; planned = dependency not complete. IDs map to SPRINT
 - License decision and dependency license review outstanding.
 
 Triage new defects by customer impact, security and reproducibility. Record acceptance criteria and evidence before closing.
+
+## P0 installation architecture
+- Implement protected first-run database selection and connectivity validation, persistent configuration adapter for self-hosted deployments, and secure serverless bootstrap adapter.
+- Extend GUI configuration to email, storage, authentication, branding, and backup. General settings persistence implemented; timezone runtime behavior and remaining integrations pending.

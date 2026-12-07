@@ -11,3 +11,5 @@ Maintain README, SPRINTS, BACKLOG, CONTRIBUTING, RELEASES and relevant docs in e
 Use semantic versioning once releases begin; document migrations and breaking changes. Do not invent customer feedback or validation.
 
 Every fresh installation must provide browser-based first administrator setup, protected by a persistent atomic one-time guard. Never ship default administrator credentials. Existing accounts must not be modified by bootstrap.
+
+Configuration standard: ordinary application settings must be database-backed and editable through an authorized GUI. First-run installation must detect missing configuration, validate and persist it, and bootstrap the administrator. Infrastructure bootstrap inputs are exceptional and must be documented; never store credentials in ephemeral serverless files. Database changes require a verified migration and recovery path.
