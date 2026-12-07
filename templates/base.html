@@ -3,13 +3,13 @@
 <body class="{% if user.is_authenticated %}signed-in{% else %}guest{% endif %}">
 <a class="skip" href="#main">Skip to content</a>
 {% if user.is_authenticated %}
-<aside class="sidebar"><a class="brand" href="/"><span class="mark" aria-hidden="true">▥</span> Workstead</a>
+<aside class="sidebar"><a class="brand" href="/"><span class="mark" aria-hidden="true">▥</span> {{ site_config.name|default:"Workstead" }}</a>
 <nav aria-label="Workspace navigation"><a class="navlink {% if request.path == '/' %}active{% endif %}" href="/">⌂ &nbsp; Overview</a>
 <div class="navheading">Workspaces <a href="{% url 'space_create' %}" aria-label="Create workspace">+</a></div>
 {% for ws in nav_spaces %}<a class="navlink {% if space.pk == ws.pk %}active{% endif %}" href="{% url 'space' ws.pk %}"><span class="space-icon">{{ ws.name|first|upper }}</span>{{ ws.name }}</a>
 {% for p in nav_projects %}{% if p.space_id == ws.pk %}<a class="navlink nested {% if project.pk == p.pk %}active{% endif %}" href="{% url 'board' p.pk %}">▤ &nbsp; {{ p.name }}</a>{% endif %}{% endfor %}
 {% endfor %}
-</nav><div class="sidebar-bottom">{% if user.is_staff %}<a class="navlink" href="/admin/">⚙ &nbsp; Administration</a>{% endif %}<div class="account"><span class="avatar">{{ user.username|first|upper }}</span><span>{{ user.username }}</span><form method="post" action="/logout/">{% csrf_token %}<button class="quiet">Sign out</button></form></div></div></aside>
+</nav><div class="sidebar-bottom">{% if user.is_superuser %}<a class="navlink" href="/settings/">Settings</a>{% endif %}{% if user.is_staff %}<a class="navlink" href="/admin/">⚙ &nbsp; Administration</a>{% endif %}<div class="account"><span class="avatar">{{ user.username|first|upper }}</span><span>{{ user.username }}</span><form method="post" action="/logout/">{% csrf_token %}<button class="quiet">Sign out</button></form></div></div></aside>
 {% endif %}
 <div class="workbench"><header class="topbar">{% if user.is_authenticated %}<a href="/">Workspace</a><span class="separator">/</span><span>{% if project %}{{ project.name }}{% elif space %}{{ space.name }}{% else %}Overview{% endif %}</span>{% else %}<a class="brand" href="/">Workstead</a>{% endif %}</header>
 <main id="main">{% block content %}{% endblock %}</main><footer>Workstead · Developed by Mad Mallard Solutions</footer></div></body></html>

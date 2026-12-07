@@ -83,3 +83,13 @@ class WorkbenchTests(TestCase):
             self.assertNotContains(response,"Hidden project")
             self.assertNotContains(response,"Hidden workspace")
         self.assertContains(self.client.get("/"),"Visible task")
+class ConfigurationTests(TestCase):
+    def test_configuration_requires_superuser_and_persists(self):
+        from .models import SiteConfiguration
+        user=get_user_model().objects.create_user("regular")
+        self.client.force_login(user)
+        self.assertEqual(self.client.get("/settings/").status_code,403)
+        user.is_superuser=True
+        user.save()
+        self.assertEqual(self.client.post("/settings/",{"name":"Customer workspace","organization":"Customer","timezone":"UTC","contact_email":"admin@example.com"}).status_code,302)
+        self.assertEqual(SiteConfiguration.objects.get(pk=1).name,"Customer workspace")
