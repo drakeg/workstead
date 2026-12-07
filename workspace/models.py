@@ -25,3 +25,11 @@ class Task(models.Model):
 
 class Installation(models.Model):
     initialized = models.BooleanField(default=False)
+
+class SiteConfiguration(models.Model):
+    name = models.CharField(max_length=120,default="Workstead")
+    organization = models.CharField(max_length=120,blank=True)
+    timezone = models.CharField(max_length=64,default="UTC")
+    contact_email = models.EmailField(blank=True)
+    def __str__(self):
+        return self.name

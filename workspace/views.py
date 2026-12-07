@@ -158,3 +158,23 @@ def setup(request):
         login(request,user)
         return redirect("space",pk=space.pk)
     return render(request,"setup.html",{"form":form})
+
+from .models import SiteConfiguration
+from zoneinfo import available_timezones
+
+class SiteConfigurationForm(forms.ModelForm):
+    timezone = forms.ChoiceField(choices=[(z,z) for z in sorted(available_timezones())])
+    class Meta:
+        model = SiteConfiguration
+        fields = ("name","organization","timezone","contact_email")
+
+@login_required
+def configuration(request):
+    if not request.user.is_superuser:
+        return HttpResponseForbidden()
+    config,_ = SiteConfiguration.objects.get_or_create(pk=1)
+    form = SiteConfigurationForm(request.POST or None,instance=config)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("configuration")
+    return render(request,"configuration.html",{"form":form})

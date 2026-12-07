@@ -66,3 +66,14 @@ class FirstRunTests(TestCase):
         Installation.objects.update_or_create(pk=1,defaults={"initialized":False})
         self.assertEqual(self.client.post("/setup/",{"username":"first","email":"a@example.com","workspace_name":"Team","password1":"123","password2":"123"}).status_code,200)
         self.assertFalse(get_user_model().objects.exists())
+
+class ConfigurationTests(TestCase):
+    def test_configuration_requires_superuser_and_persists(self):
+        from .models import SiteConfiguration
+        user=get_user_model().objects.create_user("regular")
+        self.client.force_login(user)
+        self.assertEqual(self.client.get("/settings/").status_code,403)
+        user.is_superuser=True
+        user.save()
+        self.assertEqual(self.client.post("/settings/",{"name":"Customer workspace","organization":"Customer","timezone":"UTC","contact_email":"admin@example.com"}).status_code,302)
+        self.assertEqual(SiteConfiguration.objects.get(pk=1).name,"Customer workspace")
