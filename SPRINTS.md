@@ -5,11 +5,11 @@ Deliver complete usable feature sets, not isolated UI changes. Work continuously
 ## Sprint 1 — Complete project workspace (in progress)
 Goal: a small team can administer its own workspace and manage daily work without Django admin.
 - Delivered in PR #1: database authentication, membership roles, project boards, task create/edit/status/priority/due date, basic isolation tests, Compose.
-- WS-101: workspace/project CRUD, archive and delegated membership administration.
+- WS-101 (partial: creation and existing-account delegation implemented): workspace/project CRUD, archive and delegated membership administration.
 - WS-102: assignments, labels, stable task identifiers, task detail/history and accessible read-only details.
 - WS-103: drag/drop with persisted ordering, keyboard alternative, list view, filters and search.
 - WS-104: command palette, responsive navigation, branding and account settings.
-- WS-105: secure deployment configuration, production server, static assets, health checks and database configuration.
+- WS-105 (partial: WSGI, static assets, health and production settings implemented): secure deployment configuration, production server, static assets, health checks and database configuration.
 Acceptance: owner creates workspace, delegates admin, invites member/viewer; member creates, assigns, filters and moves tasks; reload preserves ordering; viewer cannot mutate; another workspace cannot read or write any resource; browser workflows pass desktop/mobile and keyboard checks. Deployment documentation and clean install verified.
 
 ## Sprint 2 — Knowledge workspace

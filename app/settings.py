@@ -16,3 +16,17 @@ LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/login/"
 USE_TZ = True
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+MIDDLEWARE.insert(1,"whitenoise.middleware.WhiteNoiseMiddleware")
+if os.getenv("PRODUCTION") == "1":
+    from django.core.exceptions import ImproperlyConfigured
+    if DEBUG or len(SECRET_KEY) < 50 or SECRET_KEY.startswith("local-development") or "*" in ALLOWED_HOSTS:
+        raise ImproperlyConfigured("Production requires DEBUG off, a strong secret and explicit allowed hosts.")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 3600
+    CSRF_TRUSTED_ORIGINS = [x for x in os.getenv("CSRF_TRUSTED_ORIGINS","").split(",") if x]
+    if os.getenv("TRUST_PROXY") == "1":
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO","https")
