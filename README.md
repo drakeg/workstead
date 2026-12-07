@@ -5,7 +5,7 @@
 
 Self-hosted project management and knowledge workspace.
 
-Local development: run `docker compose up -d --build`, then `docker compose exec web python manage.py createsuperuser`. Open http://localhost:8094/admin/ to create spaces, memberships and projects. Sign in at /login/. Set PORT to change the exposed port. Development credentials and debug mode are not suitable for production. SQLite is available for local tests; PostgreSQL is the Compose default.
+Local development: run `docker compose up -d --build`, then open http://localhost:8094/ and complete first-run setup to create your administrator account and initial workspace. Existing installations go directly to login. Set PORT to change the exposed port. Users can create workspaces and owners can delegate administration to existing accounts from the home page. Development credentials and debug mode are not suitable for production. SQLite is available for local tests; PostgreSQL is the Compose default.
 
 ## Project documentation
 - [Product direction](docs/PRODUCT.md)

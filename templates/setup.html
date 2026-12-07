@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<div class="setup"><h1>Set up Workstead</h1><p>Create your administrator account and first workspace. This setup is available only before the first account is created.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Create administrator and workspace</button></form></div>{% endblock %}
