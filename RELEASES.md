@@ -1,6 +1,8 @@
 # Releases
 
 ## Unreleased
+- Workspace creation, project creation and scoped membership addition/removal.
+- Gunicorn, WhiteNoise, database health endpoint and opt-in production security settings.
 - PR #1 merged: initial Django workspace, membership roles, project board, task editing and movement, Compose and initial tests.
 - PR #2 merged: Renovate configuration.
 - Sprint 1 remains in progress; no production-ready release or tagged version is asserted.

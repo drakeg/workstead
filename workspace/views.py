@@ -11,7 +11,7 @@ def writable(user,project):
     return Membership.objects.filter(user=user,space=project.space,role__in=["owner","admin","member"]).exists()
 @login_required
 def home(request):
-    return render(request,"home.html",{"projects":projects(request.user)})
+    return render(request,"home.html",{"projects":projects(request.user),"spaces":Space.objects.filter(membership__user=request.user)})
 @login_required
 def board(request,pk):
     project=get_object_or_404(projects(request.user),pk=pk)
@@ -37,3 +37,91 @@ def move(request,pk,task_id):
     task.status=status
     task.save()
     return redirect("board",pk=pk)
+
+from django import forms
+from django.contrib.auth import get_user_model
+from django.db import transaction
+
+class SpaceForm(forms.ModelForm):
+    class Meta:
+        model = Space
+        fields = ["name"]
+
+class ProjectForm(forms.ModelForm):
+    class Meta:
+        model = Project
+        fields = ["name"]
+
+class MemberForm(forms.Form):
+    username = forms.CharField(max_length=150)
+    role = forms.ChoiceField(choices=[("admin","Admin"),("member","Member"),("viewer","Viewer")])
+
+@login_required
+def space_create(request):
+    form = SpaceForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            space = form.save()
+            Membership.objects.create(space=space,user=request.user,role="owner")
+        return redirect("space",pk=space.pk)
+    return render(request,"manage_form.html",{"form":form,"heading":"Create workspace"})
+
+def space_membership(request,pk):
+    return get_object_or_404(Membership.objects.select_related("space"),space_id=pk,user=request.user)
+
+@login_required
+def space_detail(request,pk):
+    membership = space_membership(request,pk)
+    return render(request,"space.html",{"space":membership.space,"membership":membership,"members":Membership.objects.filter(space_id=pk).select_related("user"),"can_manage":membership.role in ("owner","admin")})
+
+@login_required
+def project_create(request,pk):
+    membership = space_membership(request,pk)
+    if membership.role not in ("owner","admin"): return HttpResponseForbidden()
+    form = ProjectForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        project = form.save(commit=False)
+        project.space = membership.space
+        project.save()
+        return redirect("board",pk=project.pk)
+    return render(request,"manage_form.html",{"form":form,"heading":"Create project"})
+
+@login_required
+def member_add(request,pk):
+    membership = space_membership(request,pk)
+    if membership.role not in ("owner","admin"): return HttpResponseForbidden()
+    form = MemberForm(request.POST or None)
+    if membership.role == "admin":
+        form.fields["role"].choices = [("member","Member"),("viewer","Viewer")]
+    if request.method == "POST" and form.is_valid():
+        user = get_user_model().objects.filter(username=form.cleaned_data["username"],is_active=True).first()
+        if not user:
+            form.add_error("username","No active account with that username.")
+        elif Membership.objects.filter(space_id=pk,user=user).exists():
+            form.add_error("username","This account is already a member.")
+        else:
+            Membership.objects.get_or_create(space_id=pk,user=user,defaults={"role":form.cleaned_data["role"]})
+            return redirect("space",pk=pk)
+    return render(request,"manage_form.html",{"form":form,"heading":"Add existing account"})
+
+@login_required
+@require_POST
+def member_remove(request,pk,member_id):
+    with transaction.atomic():
+        membership = space_membership(request,pk)
+        target = get_object_or_404(Membership.objects.select_for_update(),space_id=pk,pk=member_id)
+        if membership.role not in ("owner","admin") or target.role == "owner" or (membership.role == "admin" and target.role == "admin"):
+            return HttpResponseForbidden()
+        target.delete()
+    return redirect("space",pk=pk)
+
+def health(request):
+    from django.db import connection
+    from django.http import JsonResponse
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+    except Exception:
+        return JsonResponse({"status":"unavailable"},status=503)
+    return JsonResponse({"status":"ok"})
