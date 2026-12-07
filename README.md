@@ -6,3 +6,17 @@
 Self-hosted project management and knowledge workspace.
 
 Local development: run `docker compose up -d --build`, then `docker compose exec web python manage.py createsuperuser`. Open http://localhost:8094/admin/ to create spaces, memberships and projects. Sign in at /login/. Set PORT to change the exposed port. Development credentials and debug mode are not suitable for production. SQLite is available for local tests; PostgreSQL is the Compose default.
+
+## Project documentation
+- [Product direction](docs/PRODUCT.md)
+- [Sprint roadmap and acceptance criteria](SPRINTS.md)
+- [Prioritized backlog](BACKLOG.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Operations](docs/OPERATIONS.md)
+- [Security](docs/SECURITY.md)
+- [Design contract](DESIGN.md)
+- [Contribution guide](CONTRIBUTING.md)
+- [Agent instructions](AGENTS.md)
+- [Release history](RELEASES.md)
+
+Status: Sprint 1 foundation merged; full project workspace and knowledge management are not yet complete. No production release has been published.
