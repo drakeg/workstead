@@ -125,3 +125,36 @@ def health(request):
     except Exception:
         return JsonResponse({"status":"unavailable"},status=503)
     return JsonResponse({"status":"ok"})
+
+from django.contrib.auth import login
+from django.contrib.auth.forms import UserCreationForm
+from .models import Installation
+
+class SetupForm(UserCreationForm):
+    email = forms.EmailField(required=True)
+    workspace_name = forms.CharField(max_length=120,label="Workspace name")
+    class Meta(UserCreationForm.Meta):
+        fields = ("username","email")
+
+def setup_required():
+    return not Installation.objects.filter(pk=1,initialized=True).exists() and not get_user_model().objects.exists()
+
+def setup(request):
+    if not setup_required():
+        return redirect("/login/")
+    form = SetupForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            # Conditional update serializes concurrent bootstrap attempts on the singleton.
+            if get_user_model().objects.exists() or not Installation.objects.filter(pk=1,initialized=False).update(initialized=True):
+                return redirect("/login/")
+            user = form.save(commit=False)
+            user.email = form.cleaned_data["email"]
+            user.is_staff = True
+            user.is_superuser = True
+            user.save()
+            space = Space.objects.create(name=form.cleaned_data["workspace_name"])
+            Membership.objects.create(space=space,user=user,role="owner")
+        login(request,user)
+        return redirect("space",pk=space.pk)
+    return render(request,"setup.html",{"form":form})
