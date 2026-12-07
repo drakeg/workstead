@@ -3,6 +3,7 @@
 Deliver complete usable feature sets, not isolated UI changes. Work continuously through ready items; use draft PRs for incomplete work. No sprint is complete until its acceptance criteria and the shared definition of done pass. Estimates are planning targets, not commitments.
 
 ## Sprint 1 — Complete project workspace (in progress)
+First-run acceptance: fresh installation creates its first administrator and workspace through the browser; subsequent setup attempts are denied.
 Goal: a small team can administer its own workspace and manage daily work without Django admin.
 - Delivered in PR #1: database authentication, membership roles, project boards, task create/edit/status/priority/due date, basic isolation tests, Compose.
 - WS-101 (partial: creation and existing-account delegation implemented): workspace/project CRUD, archive and delegated membership administration.

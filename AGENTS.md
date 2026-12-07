@@ -9,3 +9,5 @@ Use database-backed accounts, delegated administration and runtime settings for 
 Apply Creative Studio and Avoid AI Design skills when available; use DESIGN.md as the interface contract. No Mad Mallard header branding. Test real workflows, mobile, keyboard, focus and accessibility.
 Maintain README, SPRINTS, BACKLOG, CONTRIBUTING, RELEASES and relevant docs in every feature PR. Verify actual manifests before adding badges; use dynamic CI/release/license/issues/PR badges and never hardcode passing status. Keep badges compact and avoid duplicates.
 Use semantic versioning once releases begin; document migrations and breaking changes. Do not invent customer feedback or validation.
+
+Every fresh installation must provide browser-based first administrator setup, protected by a persistent atomic one-time guard. Never ship default administrator credentials. Existing accounts must not be modified by bootstrap.

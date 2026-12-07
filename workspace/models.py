@@ -22,3 +22,6 @@ class Task(models.Model):
     priority = models.CharField(max_length=10,choices=[("low","Low"),("normal","Normal"),("high","High")],default="normal")
     due = models.DateField(null=True,blank=True)
     updated = models.DateTimeField(auto_now=True)
+
+class Installation(models.Model):
+    initialized = models.BooleanField(default=False)
