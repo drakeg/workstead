@@ -10,3 +10,6 @@
 
 ## Release policy
 Use semantic versioning; initial pilot target 0.1.0 after Sprint 1 and Sprint 2 acceptance and security gates. Document features, fixes, migrations, compatibility, known issues and rollback. Publish only after verified CI and deployment checks. Preserve data on upgrade; test restoration before destructive migrations.
+
+### Deployment fixes
+- Declare Django WSGI entrypoint and Python runtime for Vercel; document external database and migration requirements.
