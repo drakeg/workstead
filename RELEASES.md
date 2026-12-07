@@ -1,6 +1,7 @@
 # Releases
 
 ## Unreleased
+- Browser-based first-run administrator and workspace setup, with persistent one-time initialization guard.
 - Workspace creation, project creation and scoped membership addition/removal.
 - Gunicorn, WhiteNoise, database health endpoint and opt-in production security settings.
 - PR #1 merged: initial Django workspace, membership roles, project board, task editing and movement, Compose and initial tests.

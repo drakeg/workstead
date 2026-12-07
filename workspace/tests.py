@@ -43,3 +43,26 @@ class WorkspaceTests(TestCase):
 
     def test_health(self):
         self.assertEqual(self.client.get("/health/").json(),{"status":"ok"})
+
+class FirstRunTests(TestCase):
+    def test_setup_creates_admin_and_closes(self):
+        from .models import Installation
+        Installation.objects.update_or_create(pk=1,defaults={"initialized":False})
+        self.assertRedirects(self.client.get("/login/"),"/setup/")
+        response=self.client.post("/setup/",{"username":"firstadmin","email":"admin@example.com","workspace_name":"My team","password1":"Strong-setup-987!","password2":"Strong-setup-987!"})
+        user=get_user_model().objects.get(username="firstadmin")
+        self.assertTrue(user.is_staff and user.is_superuser)
+        self.assertTrue(Membership.objects.filter(user=user,role="owner",space__name="My team").exists())
+        self.assertEqual(response.status_code,302)
+        self.client.logout()
+        self.assertRedirects(self.client.get("/setup/"),"/login/")
+        self.assertEqual(self.client.post("/setup/",{"username":"second"}).status_code,302)
+        self.assertEqual(get_user_model().objects.count(),1)
+    def test_existing_account_blocks_setup(self):
+        get_user_model().objects.create_user("existing")
+        self.assertRedirects(self.client.get("/setup/"),"/login/")
+    def test_invalid_password(self):
+        from .models import Installation
+        Installation.objects.update_or_create(pk=1,defaults={"initialized":False})
+        self.assertEqual(self.client.post("/setup/",{"username":"first","email":"a@example.com","workspace_name":"Team","password1":"123","password2":"123"}).status_code,200)
+        self.assertFalse(get_user_model().objects.exists())
