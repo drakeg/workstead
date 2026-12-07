@@ -9,7 +9,7 @@ Goal: a small team can administer its own workspace and manage daily work withou
 - WS-101 (partial: creation and existing-account delegation implemented): workspace/project CRUD, archive and delegated membership administration.
 - WS-102: assignments, labels, stable task identifiers, task detail/history and accessible read-only details.
 - WS-103: drag/drop with persisted ordering, keyboard alternative, list view, filters and search.
-- WS-104: command palette, responsive navigation, branding and account settings.
+- WS-104 (partial: redesigned workbench and persistent navigation): command palette, responsive navigation, branding and account settings.
 - WS-105 (partial: WSGI, static assets, health and production settings implemented): secure deployment configuration, production server, static assets, health checks and database configuration.
 Acceptance: owner creates workspace, delegates admin, invites member/viewer; member creates, assigns, filters and moves tasks; reload preserves ordering; viewer cannot mutate; another workspace cannot read or write any resource; browser workflows pass desktop/mobile and keyboard checks. Deployment documentation and clean install verified.
 

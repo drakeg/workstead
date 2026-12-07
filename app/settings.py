@@ -38,5 +38,6 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME":"django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME":"django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
+TEMPLATES[0]["OPTIONS"]["context_processors"].append("workspace.context.navigation")
 WSGI_APPLICATION = "app.wsgi.application"
 TEMPLATES[0]["OPTIONS"]["context_processors"].append("workspace.configuration.site_configuration")

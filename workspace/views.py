@@ -3,6 +3,8 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponseForbidden
 from django.views.decorators.http import require_POST
 from django.forms import modelform_factory
+from django.db.models import Count, Q
+from django.utils import timezone
 from .models import Space, Membership, Project, Task
 TaskForm = modelform_factory(Task,fields=["title","description","status","priority","due"])
 def projects(user):
@@ -11,7 +13,8 @@ def writable(user,project):
     return Membership.objects.filter(user=user,space=project.space,role__in=["owner","admin","member"]).exists()
 @login_required
 def home(request):
-    return render(request,"home.html",{"projects":projects(request.user),"spaces":Space.objects.filter(membership__user=request.user)})
+    items = Task.objects.filter(project__space__membership__user=request.user)
+    return render(request,"home.html",{"projects":projects(request.user).annotate(total=Count("task"),done=Count("task",filter=Q(task__status="done"))),"spaces":Space.objects.filter(membership__user=request.user),"recent":items.select_related("project").order_by("-updated")[:8],"open_count":items.exclude(status="done").count(),"due_count":items.exclude(status="done").filter(due__lte=timezone.localdate()).count()})
 @login_required
 def board(request,pk):
     project=get_object_or_404(projects(request.user),pk=pk)
@@ -72,7 +75,7 @@ def space_membership(request,pk):
 @login_required
 def space_detail(request,pk):
     membership = space_membership(request,pk)
-    return render(request,"space.html",{"space":membership.space,"membership":membership,"members":Membership.objects.filter(space_id=pk).select_related("user"),"can_manage":membership.role in ("owner","admin")})
+    return render(request,"space.html",{"space":membership.space,"membership":membership,"members":Membership.objects.filter(space_id=pk).select_related("user"),"can_manage":membership.role in ("owner","admin"),"space_projects":Project.objects.filter(space_id=pk).annotate(total=Count("task"),done=Count("task",filter=Q(task__status="done")))})
 
 @login_required
 def project_create(request,pk):
