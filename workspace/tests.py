@@ -66,3 +66,20 @@ class FirstRunTests(TestCase):
         Installation.objects.update_or_create(pk=1,defaults={"initialized":False})
         self.assertEqual(self.client.post("/setup/",{"username":"first","email":"a@example.com","workspace_name":"Team","password1":"123","password2":"123"}).status_code,200)
         self.assertFalse(get_user_model().objects.exists())
+
+class WorkbenchTests(TestCase):
+    def test_overview_and_navigation_are_scoped(self):
+        user=get_user_model().objects.create_user("workbench")
+        space=Space.objects.create(name="Visible workspace")
+        Membership.objects.create(space=space,user=user,role="owner")
+        project=Project.objects.create(space=space,name="Visible project")
+        Task.objects.create(project=project,title="Visible task")
+        hidden=Space.objects.create(name="Hidden workspace")
+        Project.objects.create(space=hidden,name="Hidden project")
+        self.client.force_login(user)
+        for url in ("/",f"/spaces/{space.pk}/",f"/projects/{project.pk}/"):
+            response=self.client.get(url)
+            self.assertContains(response,"Visible project")
+            self.assertNotContains(response,"Hidden project")
+            self.assertNotContains(response,"Hidden workspace")
+        self.assertContains(self.client.get("/"),"Visible task")

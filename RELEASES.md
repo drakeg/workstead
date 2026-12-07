@@ -1,6 +1,7 @@
 # Releases
 
 ## Unreleased
+- Redesigned signed-in workbench with persistent scoped navigation, workspace project/team panels and live overview metrics.
 - Browser-based first-run administrator and workspace setup, with persistent one-time initialization guard.
 - Workspace creation, project creation and scoped membership addition/removal.
 - Gunicorn, WhiteNoise, database health endpoint and opt-in production security settings.
