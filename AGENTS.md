@@ -13,3 +13,6 @@ Use semantic versioning once releases begin; document migrations and breaking ch
 Every fresh installation must provide browser-based first administrator setup, protected by a persistent atomic one-time guard. Never ship default administrator credentials. Existing accounts must not be modified by bootstrap.
 
 Configuration standard: ordinary application settings must be database-backed and editable through an authorized GUI. First-run installation must detect missing configuration, validate and persist it, and bootstrap the administrator. Infrastructure bootstrap inputs are exceptional and must be documented; never store credentials in ephemeral serverless files. Database changes require a verified migration and recovery path.
+
+## Visual change control
+Preserve the approved Workbench appearance documented in DESIGN.md. Feature development is authorized; redesigns are not. Reuse existing templates and CSS patterns and review visual regressions before merging.

@@ -7,3 +7,6 @@ Prioritize dense, readable work surfaces over decorative dashboards. Use persist
 
 ## Workbench redesign
 Reference: https://igorsyrbu.github.io/openboard/ — persistent project navigation, compact board lanes and contextual work surfaces. Adapt to multi-user browser workflows rather than copying macOS assets. Use charcoal navigation, restrained evergreen action color, white content surfaces and system typography. Overview shows real workspace/task counts and recent tasks; workspace landing shows projects and team. Keep existing data and permissions. Browser screenshot and keyboard QA remain pending.
+
+## Approved visual baseline
+The Workbench design merged in PR #13 is the approved visual baseline. Preserve its existing palette, typography, sidebar, navigation, spacing, component styling and overall layout. New functionality must reuse existing visual patterns. Do not introduce a redesign or global theme changes without explicit owner approval. Accessibility and functional fixes should be narrowly scoped and preserve the visual identity.
