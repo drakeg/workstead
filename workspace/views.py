@@ -5,8 +5,8 @@ from django.views.decorators.http import require_POST
 from django.forms import modelform_factory
 from django.db.models import Count, Q
 from django.utils import timezone
-from .models import Space, Membership, Project, Task
-TaskForm = modelform_factory(Task,fields=["title","description","status","priority","due"])
+from .models import Space, Membership, Project, Task, TaskEvent
+TaskForm = modelform_factory(Task,fields=["title","description","status","priority","due","assignee","labels"])
 def projects(user):
     return Project.objects.filter(space__membership__user=user)
 def writable(user,project):
@@ -18,17 +18,25 @@ def home(request):
 @login_required
 def board(request,pk):
     project=get_object_or_404(projects(request.user),pk=pk)
-    return render(request,"board.html",{"project":project,"projects":projects(request.user),"columns":[(key,label,project.task_set.filter(status=key)) for key,label in Task.STATES],"write":writable(request.user,project)})
+    items=project.task_set.select_related("assignee").order_by("position","pk")
+    query=request.GET.get("q","").strip()
+    if query: items=items.filter(Q(title__icontains=query)|Q(description__icontains=query)|Q(labels__icontains=query))
+    return render(request,"board.html",{"project":project,"projects":projects(request.user),"columns":[(key,label,items.filter(status=key)) for key,label in Task.STATES],"write":writable(request.user,project),"items":items,"query":query,"list_view":request.GET.get("view")=="list"})
 @login_required
 def edit(request,pk,task_id=None):
     project=get_object_or_404(projects(request.user),pk=pk)
-    if not writable(request.user,project): return HttpResponseForbidden()
+    if not writable(request.user,project):
+        if task_id and request.method=="GET": return render(request,"task_read.html",{"project":project,"task":get_object_or_404(project.task_set,pk=task_id)})
+        return HttpResponseForbidden()
     task=get_object_or_404(project.task_set,pk=task_id) if task_id else Task(project=project)
     form=TaskForm(request.POST or None,instance=task)
+    form.fields["assignee"].queryset=get_user_model().objects.filter(membership__space=project.space,is_active=True)
     if request.method=="POST" and form.is_valid():
-        form.save()
+        with transaction.atomic():
+            saved=form.save()
+            TaskEvent.objects.create(task=saved,actor=request.user,action="Updated task" if task_id else "Created task")
         return redirect("board",pk=pk)
-    return render(request,"edit.html",{"form":form,"project":project})
+    return render(request,"edit.html",{"form":form,"project":project,"task":task})
 @login_required
 @require_POST
 def move(request,pk,task_id):
@@ -37,8 +45,18 @@ def move(request,pk,task_id):
     task=get_object_or_404(project.task_set,pk=task_id)
     status=request.POST.get("status")
     if status not in dict(Task.STATES): return HttpResponseForbidden()
-    task.status=status
-    task.save()
+    with transaction.atomic():
+        Project.objects.select_for_update().get(pk=project.pk)
+        siblings=list(project.task_set.filter(status=status).exclude(pk=task.pk).order_by("position","pk"))
+        before=request.POST.get("before","")
+        index=next((i for i,t in enumerate(siblings) if str(t.pk)==before),len(siblings))
+        siblings.insert(index,task)
+        previous=task.status
+        task.status=status
+        task.save()
+        for i,item in enumerate(siblings): item.position=i
+        Task.objects.bulk_update(siblings,["position"])
+        TaskEvent.objects.create(task=task,actor=request.user,action=f"Moved from {previous} to {status}")
     return redirect("board",pk=pk)
 
 from django import forms

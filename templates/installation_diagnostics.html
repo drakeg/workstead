@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workstead installation</title></head><body><main>
+<h1>Workstead installation</h1>
+{% if installation_status == "ready" %}<p>Database connection and schema are ready.</p><a href="/">Continue</a>
+{% elif installation_status == "migration_required" %}<p>The database is reachable but requires initialization or an upgrade. Contact the installation operator before continuing.</p>
+{% else %}<p>The database is unavailable. Check the installation's database connection and try again.</p>{% endif %}
+<p><a href="/installation/">Check again</a></p>
+</main></body></html>

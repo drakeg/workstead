@@ -8,3 +8,5 @@ urlpatterns += [path("spaces/new/",views.space_create,name="space_create"),path(
 urlpatterns += [path("health/",views.health,name="health")]
 urlpatterns += [path("setup/",views.setup,name="setup")]
 urlpatterns += [path("settings/",views.configuration,name="configuration")]
+from workspace.install import installation_diagnostics
+urlpatterns += [path("installation/",installation_diagnostics,name="installation_diagnostics")]
