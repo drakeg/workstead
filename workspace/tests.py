@@ -93,3 +93,40 @@ class ConfigurationTests(TestCase):
         user.save()
         self.assertEqual(self.client.post("/settings/",{"name":"Customer workspace","organization":"Customer","timezone":"UTC","contact_email":"admin@example.com"}).status_code,302)
         self.assertEqual(SiteConfiguration.objects.get(pk=1).name,"Customer workspace")
+
+class InstallationDiagnosticsTests(TestCase):
+    def test_database_failure_redirects_without_credentials(self):
+        from unittest.mock import patch
+        from django.db.utils import OperationalError
+        with patch("workspace.views.setup_required",side_effect=OperationalError("private connection details")):
+            self.assertRedirects(self.client.get("/"),"/installation/",fetch_redirect_response=False)
+        with patch("workspace.install.installation_status",return_value="database_unavailable"):
+            response=self.client.get("/installation/")
+            self.assertContains(response,"database is unavailable",status_code=503)
+            self.assertNotContains(response,"private connection details",status_code=503)
+    def test_ready_diagnostics(self):
+        from unittest.mock import patch
+        with patch("workspace.install.installation_status",return_value="ready"):
+            self.assertContains(self.client.get("/installation/"),"Database connection and schema are ready.")
+
+class TaskMetadataTests(WorkspaceTests):
+    def test_assignment_scope_and_order(self):
+        outsider=get_user_model().objects.create_user("outsider")
+        url=f"/projects/{self.project.pk}/new/"
+        payload={"title":"Assigned","status":"todo","priority":"normal","assignee":outsider.pk}
+        self.assertEqual(self.client.post(url,payload).status_code,200)
+        self.assertFalse(Task.objects.exists())
+        payload.update(assignee=self.user.pk,labels="ops")
+        self.assertEqual(self.client.post(url,payload).status_code,302)
+        task=Task.objects.get()
+        other=Task.objects.create(project=self.project,title="Second",status="todo")
+        self.client.post(f"/projects/{self.project.pk}/tasks/{other.pk}/move/",{"status":"todo","before":task.pk})
+        task.refresh_from_db()
+        other.refresh_from_db()
+        self.assertLess(other.position,task.position)
+        self.assertTrue(other.events.exists())
+        self.assertContains(self.client.get(f"/projects/{self.project.pk}/?view=list&q=ops"),"Assigned")
+        self.assertNotContains(self.client.get(f"/projects/{self.project.pk}/?view=list&q=ops"),"Second")
+        self.membership.role="viewer"
+        self.membership.save()
+        self.assertContains(self.client.get(f"/projects/{self.project.pk}/tasks/{task.pk}/"),"Assigned")

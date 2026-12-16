@@ -21,6 +21,9 @@ class Task(models.Model):
     status = models.CharField(max_length=10,choices=STATES,default="backlog")
     priority = models.CharField(max_length=10,choices=[("low","Low"),("normal","Normal"),("high","High")],default="normal")
     due = models.DateField(null=True,blank=True)
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True,blank=True)
+    labels = models.CharField(max_length=250,blank=True)
+    position = models.PositiveIntegerField(default=0)
     updated = models.DateTimeField(auto_now=True)
 
 class Installation(models.Model):
@@ -33,3 +36,9 @@ class SiteConfiguration(models.Model):
     contact_email = models.EmailField(blank=True)
     def __str__(self):
         return self.name
+
+class TaskEvent(models.Model):
+    task = models.ForeignKey(Task,on_delete=models.CASCADE,related_name="events")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True)
+    action = models.CharField(max_length=200)
+    created = models.DateTimeField(auto_now_add=True)

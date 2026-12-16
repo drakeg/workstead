@@ -52,3 +52,5 @@ Acceptance: migrate representative fixture, reconcile counts/links, restore to c
 - README, backlog, sprint, release notes, operator/user docs and badges updated.
 - Reviewable PR; branch protection respected; no secrets or destructive changes.
 - Unmet criteria remain open, not silently deferred or marked complete.
+
+Sprint 1 implementation increment: task assignments scoped to workspace members, labels, task activity, read-only detail, searchable list, drag/drop ordering and installation diagnostics implemented. Remaining acceptance: GUI database bootstrap, invitations, archive/edit management, command palette, keyboard reordering and browser verification. Sprint remains open.

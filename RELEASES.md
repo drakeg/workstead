@@ -14,3 +14,5 @@ Use semantic versioning; initial pilot target 0.1.0 after Sprint 1 and Sprint 2 
 
 ### Deployment fixes
 - Declare Django WSGI entrypoint and Python runtime for Vercel; document external database and migration requirements.
+
+Unreleased: task metadata, activity history, searchable list, persistent drag/drop ordering, viewer task detail and database recovery diagnostics.
