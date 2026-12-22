@@ -42,3 +42,6 @@ class TaskEvent(models.Model):
     actor = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.SET_NULL,null=True)
     action = models.CharField(max_length=200)
     created = models.DateTimeField(auto_now_add=True)
+
+# Integration models are defined separately to keep public API logic isolated.
+from .ecosystem import IntegrationToken, ExternalReference

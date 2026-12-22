@@ -37,3 +37,10 @@ Triage new defects by customer impact, security and reproducibility. Record acce
 ## P0 installation architecture
 - Implement protected first-run database selection and connectivity validation, persistent configuration adapter for self-hosted deployments, and secure serverless bootstrap adapter.
 - Extend GUI configuration to email, storage, authentication, branding, and backup. General settings persistence implemented; timezone runtime behavior and remaining integrations pending.
+
+## Paperclip ecosystem integration
+- EC-101 (implemented in branch): tenant-scoped bearer credentials, owner/admin GUI issuance and revocation; versioned task read/create/update API, replay-safe external references, authorization regression tests.
+- EC-102 (P0 before untrusted internet API): per-token rate limiting, request limits, pagination, OpenAPI schema, credential expiry/rotation, audit access and optimistic concurrency.
+- EC-103 (P1): signed outbound webhook events, retry/outbox and delivery inspection; optional pull-based connector for Paperclip/Tickets after confirming their inbound endpoints.
+- EC-104 (P1): customer-controlled mapping between external organizations and Workstead workspaces/projects; integration health and test-connection GUI.
+- EC-105 (P1): production database integration tests, container LAN smoke tests, Vercel preview end-to-end verification, negative access tests and release readiness.

@@ -14,3 +14,5 @@ Select Django framework and repository root. Python 3.12 and the WSGI entrypoint
 General application settings are available at /settings/ to system administrators. Database bootstrap remains deployment-configured until the protected installer and durable configuration adapters are implemented. Do not expose an unclaimed installer publicly.
 
 The /installation/ diagnostic page works without database-backed authentication or templates. It distinguishes unavailable database and pending migrations without exposing connection credentials. It is read-only: database selection and secure persistence remain outstanding.
+
+Integration credentials are managed by a workspace owner/admin at `/spaces/<id>/integrations/`. Bearer tokens are shown only once, stored as SHA-256 hashes, bound to one workspace, and may be revoked immediately. Integration is disabled by default until a token is explicitly created. Require HTTPS for remote integrations; avoid connecting a publicly accessible preview to production agent workloads.
