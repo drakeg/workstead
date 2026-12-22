@@ -16,3 +16,6 @@ Configuration standard: ordinary application settings must be database-backed an
 
 ## Visual change control
 Preserve the approved Workbench appearance documented in DESIGN.md. Feature development is authorized; redesigns are not. Reuse existing templates and CSS patterns and review visual regressions before merging.
+
+## Ecosystem boundaries
+Workstead owns its own workspace data, credentials and project/task API. Follow docs/ECOSYSTEM_INTEGRATION.md. Do not change Paperclip or Tickets repositories as part of Workstead development, share databases, or silently synchronize data. Preserve the approved Workbench visual baseline.

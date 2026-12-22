@@ -54,3 +54,6 @@ Acceptance: migrate representative fixture, reconcile counts/links, restore to c
 - Unmet criteria remain open, not silently deferred or marked complete.
 
 Sprint 1 implementation increment: task assignments scoped to workspace members, labels, task activity, read-only detail, searchable list, drag/drop ordering and installation diagnostics implemented. Remaining acceptance: GUI database bootstrap, invitations, archive/edit management, command palette, keyboard reordering and browser verification. Sprint remains open.
+
+## Ecosystem integration sprint — Paperclip readiness (in progress)
+Goal: Workstead can securely exchange scoped project work with independently operated Paperclip and Tickets installations without assuming shared authentication, databases, tenant IDs, or deployed cross-service contracts. Initial increment adds owner-managed scoped tokens and versioned task endpoints with replay-safe external references. Outstanding: rate limiting, paginated API, audited token management, contract conformance, integration smoke tests and optional event delivery. The approved Workbench visual baseline must remain unchanged. Do not claim Paperclip or Tickets integration is active until end-to-end tests with those services pass.

@@ -20,3 +20,7 @@ Local development: run `docker compose up -d --build`, then open http://localhos
 - [Release history](RELEASES.md)
 
 Status: Sprint 1 foundation merged; full project workspace and knowledge management are not yet complete. No production release has been published.
+
+## Paperclip and ecosystem integration
+
+Workstead exposes an optional, versioned task API with workspace-scoped bearer credentials. See [integration contract](docs/ECOSYSTEM_INTEGRATION.md) for setup, isolation, replay protection and limitations. Paperclip, Tickets, Hindsight and GitHub remain independently operated; no integration is enabled by default.

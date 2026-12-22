@@ -16,3 +16,5 @@ Use semantic versioning; initial pilot target 0.1.0 after Sprint 1 and Sprint 2 
 - Declare Django WSGI entrypoint and Python runtime for Vercel; document external database and migration requirements.
 
 Unreleased: task metadata, activity history, searchable list, persistent drag/drop ordering, viewer task detail and database recovery diagnostics.
+
+Unreleased: opt-in Workstead ecosystem task API v1, scoped hashed integration credentials with browser creation/revocation, idempotent external task references and contract documentation. No cross-service connection enabled automatically.

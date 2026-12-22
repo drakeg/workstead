@@ -130,3 +130,46 @@ class TaskMetadataTests(WorkspaceTests):
         self.membership.role="viewer"
         self.membership.save()
         self.assertContains(self.client.get(f"/projects/{self.project.pk}/tasks/{task.pk}/"),"Assigned")
+
+class IntegrationAPITests(TestCase):
+    def setUp(self):
+        from .ecosystem import create_integration_token
+        self.owner=get_user_model().objects.create_user('apiowner')
+        self.space=Space.objects.create(name='API team')
+        Membership.objects.create(user=self.owner, space=self.space, role='owner')
+        self.project=Project.objects.create(space=self.space, name='Delivery')
+        self.other=Project.objects.create(space=Space.objects.create(name='Other'),name='Private')
+        self.token, self.raw=create_integration_token(self.space,'paperclip',['tasks:read','tasks:write'],self.owner)
+        self.auth={'HTTP_AUTHORIZATION':'Bearer '+self.raw}
+    def test_token_permissions_and_idempotent_create(self):
+        import json
+        url='/api/v1/tasks/'
+        payload={'project_id':self.project.pk,'title':'Deploy','reference':{'provider':'paperclip','external_id':'job-123','url':'https://example.com/job'}}
+        self.assertEqual(self.client.get(url).status_code,401)
+        self.assertEqual(self.client.post(url,data=json.dumps({**payload,'project_id':self.other.pk}),content_type='application/json',**self.auth).status_code,404)
+        first=self.client.post(url,data=json.dumps(payload),content_type='application/json',**self.auth)
+        self.assertEqual(first.status_code,201)
+        second=self.client.post(url,data=json.dumps(payload),content_type='application/json',**self.auth)
+        self.assertEqual(second.status_code,200)
+        self.assertTrue(second.json()['replayed'])
+        self.assertEqual(Task.objects.count(),1)
+        task_id=first.json()['item']['id']
+        response=self.client.patch(f'/api/v1/tasks/{task_id}/',data=json.dumps({'status':'doing'}),content_type='application/json',**self.auth)
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(Task.objects.get(pk=task_id).status,'doing')
+        self.assertEqual(self.client.get(f'/api/v1/tasks/{self.other.pk + 10000}/',**self.auth).status_code,404)
+    def test_read_only_and_revoke(self):
+        import json
+        from .ecosystem import create_integration_token
+        read, raw=create_integration_token(self.space,'tickets',['tasks:read'],self.owner)
+        header={'HTTP_AUTHORIZATION':'Bearer '+raw}
+        self.assertEqual(self.client.get('/api/v1/tasks/',**header).status_code,200)
+        self.assertEqual(self.client.post('/api/v1/tasks/',data=json.dumps({'project_id':self.project.pk,'title':'No'}),content_type='application/json',**header).status_code,401)
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.post(f'/spaces/{self.space.pk}/integrations/{read.pk}/revoke/').status_code,302)
+        self.assertEqual(self.client.get('/api/v1/tasks/',**header).status_code,401)
+    def test_cross_tenant_admin_forbidden(self):
+        other_user=get_user_model().objects.create_user('outsider')
+        self.client.force_login(other_user)
+        self.assertEqual(self.client.get(f'/spaces/{self.space.pk}/integrations/').status_code,404)
+        self.assertEqual(self.client.post(f'/spaces/{self.space.pk}/integrations/{self.token.pk}/revoke/').status_code,404)

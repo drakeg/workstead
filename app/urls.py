@@ -10,3 +10,9 @@ urlpatterns += [path("setup/",views.setup,name="setup")]
 urlpatterns += [path("settings/",views.configuration,name="configuration")]
 from workspace.install import installation_diagnostics
 urlpatterns += [path("installation/",installation_diagnostics,name="installation_diagnostics")]
+
+from workspace import ecosystem
+urlpatterns += [path("api/v1/tasks/",ecosystem.tasks_api), path("api/v1/tasks/<int:task_id>/",ecosystem.task_api)]
+
+from workspace import integration_admin
+urlpatterns += [path("spaces/<int:space_id>/integrations/",integration_admin.credentials,name="integration_credentials"), path("spaces/<int:space_id>/integrations/<int:token_id>/revoke/",integration_admin.revoke,name="integration_revoke")]
