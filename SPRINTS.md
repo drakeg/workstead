@@ -57,3 +57,5 @@ Sprint 1 implementation increment: task assignments scoped to workspace members,
 
 ## Ecosystem integration sprint — Paperclip readiness (in progress)
 Goal: Workstead can securely exchange scoped project work with independently operated Paperclip and Tickets installations without assuming shared authentication, databases, tenant IDs, or deployed cross-service contracts. Initial increment adds owner-managed scoped tokens and versioned task endpoints with replay-safe external references. Outstanding: rate limiting, paginated API, audited token management, contract conformance, integration smoke tests and optional event delivery. The approved Workbench visual baseline must remain unchanged. Do not claim Paperclip or Tickets integration is active until end-to-end tests with those services pass.
+
+Ecosystem hardening increment: cursor pagination/filtering, credential expiry, rate limiting, payload size checks and optional optimistic update protection. Remaining: signed webhooks/outbox, OpenAPI, project mappings, Paperclip app and live integration tests.

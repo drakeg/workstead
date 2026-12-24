@@ -18,3 +18,5 @@ Use semantic versioning; initial pilot target 0.1.0 after Sprint 1 and Sprint 2 
 Unreleased: task metadata, activity history, searchable list, persistent drag/drop ordering, viewer task detail and database recovery diagnostics.
 
 Unreleased: opt-in Workstead ecosystem task API v1, scoped hashed integration credentials with browser creation/revocation, idempotent external task references and contract documentation. No cross-service connection enabled automatically.
+
+Unreleased: integration API pagination/filtering, per-token rate limiting, new credential expiry and optimistic task update checks.
