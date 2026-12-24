@@ -22,3 +22,5 @@ Unreleased: opt-in Workstead ecosystem task API v1, scoped hashed integration cr
 Unreleased: integration API pagination/filtering, per-token rate limiting, new credential expiry and optimistic task update checks.
 
 Unreleased: project knowledge pages and versioned agent documentation API with human/agent revision history.
+
+Unreleased: projects API v1 (list with task and page counts, replay-safe create) with a separate projects:write permission, used by the Workstead app for Paperclip.
