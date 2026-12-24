@@ -24,3 +24,5 @@ Unreleased: integration API pagination/filtering, per-token rate limiting, new c
 Unreleased: project knowledge pages and versioned agent documentation API with human/agent revision history.
 
 Unreleased: projects API v1 (list with task and page counts, replay-safe create) with a separate projects:write permission, used by the Workstead app for Paperclip.
+
+Unreleased: Compose uses PostgreSQL 17 again. The automated move to 19 could not start: its image needs a different data folder and cannot open existing version 17 data.
