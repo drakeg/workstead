@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<a href="{% url 'knowledge_index' project.pk %}">← Knowledge</a>
+<div class="page-heading"><h1>{{ page.title|default:"New page" }}</h1></div>
+<section class="panel">{% if conflict %}<p role="alert">Another editor saved a newer version. Copy your changes before reloading.</p>{% endif %}
+{% if write %}<form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ page.version }}">{{ form.as_p }}<button>Save page</button></form>{% else %}<div style="white-space:pre-wrap">{{ page.body }}</div>{% endif %}</section>
+{% if page.pk %}<section class="panel"><h2>Revision history</h2>{% for revision in page.revisions.all reversed %}<details><summary>Version {{ revision.version }} · {{ revision.author }} · {{ revision.created }}</summary><strong>{{ revision.title }}</strong><div style="white-space:pre-wrap">{{ revision.body }}</div></details>{% endfor %}</section>{% endif %}
+{% endblock %}

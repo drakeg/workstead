@@ -45,3 +45,20 @@ class TaskEvent(models.Model):
 
 # Integration models are defined separately to keep public API logic isolated.
 from .ecosystem import IntegrationToken, ExternalReference
+
+class KnowledgePage(models.Model):
+    project = models.ForeignKey(Project,on_delete=models.CASCADE,related_name="pages")
+    title = models.CharField(max_length=200)
+    body = models.TextField(blank=True)
+    updated = models.DateTimeField(auto_now=True)
+    version = models.PositiveIntegerField(default=1)
+
+class KnowledgeRevision(models.Model):
+    page = models.ForeignKey(KnowledgePage,on_delete=models.CASCADE,related_name="revisions")
+    version = models.PositiveIntegerField()
+    title = models.CharField(max_length=200)
+    body = models.TextField(blank=True)
+    author = models.CharField(max_length=150)
+    created = models.DateTimeField(auto_now_add=True)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["page","version"],name="unique_knowledge_revision")]

@@ -193,3 +193,23 @@ class IntegrationAPITests(TestCase):
         self.token.expires_at=timezone.now()-timedelta(seconds=1)
         self.token.save()
         self.assertEqual(self.client.get(url,**self.auth).status_code,401)
+
+    def test_agent_documentation_and_human_revision(self):
+        import json
+        from .ecosystem import create_integration_token
+        from .models import KnowledgePage
+        _, raw=create_integration_token(self.space,'docs',['knowledge:read','knowledge:write'],self.owner)
+        auth={'HTTP_AUTHORIZATION':'Bearer '+raw}
+        url=f'/api/v1/projects/{self.project.pk}/pages/'
+        response=self.client.post(url,data=json.dumps({'title':'Runbook','body':'Restart safely'}),content_type='application/json',**auth)
+        self.assertEqual(response.status_code,201)
+        page=KnowledgePage.objects.get()
+        detail=url+str(page.pk)+'/'
+        self.assertEqual(self.client.patch(detail,data=json.dumps({'version':1,'body':'Verify health'}),content_type='application/json',**auth).status_code,200)
+        self.assertEqual(self.client.patch(detail,data=json.dumps({'version':1,'body':'Stale'}),content_type='application/json',**auth).status_code,409)
+        self.assertEqual(page.revisions.count(),2)
+        self.assertEqual(self.client.get(f'/api/v1/projects/{self.other.pk}/pages/',**auth).status_code,404)
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get(f'/projects/{self.project.pk}/knowledge/{page.pk}/'),'Verify health')
+        self.assertEqual(self.client.post(f'/projects/{self.project.pk}/knowledge/{page.pk}/',{'title':'Runbook','body':'Human update','version':2}).status_code,302)
+        self.assertEqual(page.revisions.count(),3)

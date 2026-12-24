@@ -6,7 +6,7 @@ from django.views.decorators.http import require_POST
 from .models import Membership, Space
 from .ecosystem import IntegrationToken, create_integration_token
 
-SCOPES = ('tasks:read', 'tasks:write')
+SCOPES = ('tasks:read', 'tasks:write', 'knowledge:read', 'knowledge:write')
 
 @login_required
 def credentials(request, space_id):

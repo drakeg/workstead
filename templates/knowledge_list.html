@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-heading"><div><h1>Knowledge · {{ project.name }}</h1><p class="muted">Project documentation and runbooks</p></div>{% if write %}<a class="button" href="{% url 'knowledge_new' project.pk %}">+ New page</a>{% endif %}</div>
+<section class="panel"><form method="get"><label>Search documentation <input name="q" value="{{ query }}"></label><button>Search</button></form>
+{% for page in pages %}<a class="project-row" href="{% url 'knowledge_edit' project.pk page.pk %}"><span class="grow">{{ page.title }}</span><small>Version {{ page.version }}</small></a>{% empty %}<p>No matching pages.</p>{% endfor %}</section>
+{% endblock %}

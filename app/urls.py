@@ -16,3 +16,6 @@ urlpatterns += [path("api/v1/tasks/",ecosystem.tasks_api), path("api/v1/tasks/<i
 
 from workspace import integration_admin
 urlpatterns += [path("spaces/<int:space_id>/integrations/",integration_admin.credentials,name="integration_credentials"), path("spaces/<int:space_id>/integrations/<int:token_id>/revoke/",integration_admin.revoke,name="integration_revoke")]
+
+from workspace import knowledge
+urlpatterns += [path("projects/<int:pk>/knowledge/",knowledge.index,name="knowledge_index"),path("projects/<int:pk>/knowledge/new/",knowledge.edit,name="knowledge_new"),path("projects/<int:pk>/knowledge/<int:page_id>/",knowledge.edit,name="knowledge_edit"),path("api/v1/projects/<int:pk>/pages/",knowledge.api),path("api/v1/projects/<int:pk>/pages/<int:page_id>/",knowledge.api)]
