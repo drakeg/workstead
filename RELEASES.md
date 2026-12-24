@@ -20,3 +20,5 @@ Unreleased: task metadata, activity history, searchable list, persistent drag/dr
 Unreleased: opt-in Workstead ecosystem task API v1, scoped hashed integration credentials with browser creation/revocation, idempotent external task references and contract documentation. No cross-service connection enabled automatically.
 
 Unreleased: integration API pagination/filtering, per-token rate limiting, new credential expiry and optimistic task update checks.
+
+Unreleased: project knowledge pages and versioned agent documentation API with human/agent revision history.
