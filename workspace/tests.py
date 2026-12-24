@@ -173,3 +173,23 @@ class IntegrationAPITests(TestCase):
         self.client.force_login(other_user)
         self.assertEqual(self.client.get(f'/spaces/{self.space.pk}/integrations/').status_code,404)
         self.assertEqual(self.client.post(f'/spaces/{self.space.pk}/integrations/{self.token.pk}/revoke/').status_code,404)
+
+    def test_pagination_expiry_rate_limit_and_conflict(self):
+        import json
+        from django.utils import timezone
+        from datetime import timedelta
+        first=Task.objects.create(project=self.project,title='First',status='todo')
+        second=Task.objects.create(project=self.project,title='Second',status='todo')
+        Task.objects.create(project=self.other,title='Hidden',status='todo')
+        url='/api/v1/tasks/'
+        page=self.client.get(url+'?limit=1&status=todo',**self.auth).json()
+        self.assertEqual(page['items'][0]['id'],str(first.pk))
+        self.assertEqual(self.client.get(url+'?after='+page['next_after'],**self.auth).json()['items'][0]['id'],str(second.pk))
+        self.assertEqual(self.client.patch(url+str(first.pk)+'/',data=json.dumps({'status':'done'}),content_type='application/json',HTTP_IF_UNMODIFIED_SINCE_VERSION='stale',**self.auth).status_code,409)
+        self.token.refresh_from_db()
+        self.token.window_count=120
+        self.token.save()
+        self.assertEqual(self.client.get(url,**self.auth).status_code,429)
+        self.token.expires_at=timezone.now()-timedelta(seconds=1)
+        self.token.save()
+        self.assertEqual(self.client.get(url,**self.auth).status_code,401)

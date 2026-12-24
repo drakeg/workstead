@@ -2,8 +2,9 @@
 import hashlib
 import json
 import secrets
+from datetime import timedelta
 from django.db import models, transaction, IntegrityError
-from django.db.models import Q
+from django.db.models import Q, F
 from django.http import JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
@@ -19,6 +20,9 @@ class IntegrationToken(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     revoked_at = models.DateTimeField(null=True, blank=True)
     last_used_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    window_started = models.DateTimeField(null=True, blank=True)
+    window_count = models.PositiveIntegerField(default=0)
 
 class ExternalReference(models.Model):
     """No cross-app credentials or implicit shared tenant identifiers."""
@@ -32,7 +36,7 @@ class ExternalReference(models.Model):
 def create_integration_token(space, name, scopes, created_by):
     raw = "ws_" + secrets.token_urlsafe(36)
     token = IntegrationToken.objects.create(space=space, name=name, scopes=",".join(sorted(set(scopes))),
-                                            created_by=created_by, token_hash=hashlib.sha256(raw.encode()).hexdigest())
+                                            created_by=created_by, expires_at=timezone.now()+timedelta(days=90), token_hash=hashlib.sha256(raw.encode()).hexdigest())
     return token, raw
 
 def error(message, status=400):
@@ -49,7 +53,19 @@ def authenticate(request, scope):
     token = IntegrationToken.objects.select_related("space").filter(token_hash=digest, revoked_at__isnull=True).first()
     if not token or scope not in token.scopes.split(","):
         return None
-    IntegrationToken.objects.filter(pk=token.pk).update(last_used_at=timezone.now())
+    now=timezone.now()
+    with transaction.atomic():
+        token=IntegrationToken.objects.select_for_update().get(pk=token.pk)
+        if token.revoked_at or (token.expires_at and token.expires_at <= now):
+            return None
+        if not token.window_started or token.window_started <= now-timedelta(minutes=1):
+            token.window_started=now
+            token.window_count=0
+        if token.window_count >= 120:
+            return error("Rate limit exceeded",429)
+        token.window_count+=1
+        token.last_used_at=now
+        token.save(update_fields=["window_started","window_count","last_used_at"])
     return token
 
 def serialize_task(task):
@@ -64,11 +80,29 @@ def serialize_task(task):
 def tasks_api(request):
     required = "tasks:write" if request.method == "POST" else "tasks:read"
     token = authenticate(request, required)
+    if isinstance(token,JsonResponse):
+        token["Retry-After"]="60"
+        return token
     if not token:
         return error("Unauthorized", 401)
     if request.method == "GET":
-        tasks = Task.objects.filter(project__space=token.space).select_related("project").prefetch_related("external_references").order_by("pk")[:100]
-        return JsonResponse({"version": "1", "items": [serialize_task(t) for t in tasks]})
+        try:
+            limit=int(request.GET.get("limit",100))
+            after=int(request.GET.get("after",0))
+            if not 1 <= limit <= 100 or after < 0: raise ValueError()
+        except ValueError:
+            return error("Invalid pagination")
+        tasks=Task.objects.filter(project__space=token.space,pk__gt=after)
+        if "status" in request.GET:
+            status=request.GET["status"]
+            if status not in dict(Task.STATES): return error("Invalid status")
+            tasks=tasks.filter(status=status)
+        if "project_id" in request.GET:
+            try: tasks=tasks.filter(project_id=int(request.GET["project_id"]))
+            except ValueError: return error("Invalid project")
+        items=list(tasks.prefetch_related("external_references").order_by("pk")[:limit+1])
+        return JsonResponse({"version":"1","items":[serialize_task(t) for t in items[:limit]],"next_after":str(items[limit-1].pk) if len(items)>limit else None})
+    if len(request.body)>262144: return error("Request too large",413)
     try:
         body = json.loads(request.body)
     except (ValueError, UnicodeDecodeError):
@@ -84,7 +118,7 @@ def tasks_api(request):
         return error("Invalid title")
     status, priority = body.get("status", "backlog"), body.get("priority", "normal")
     description = body.get("description", "")
-    if status not in dict(Task.STATES) or priority not in ("low", "normal", "high") or not isinstance(description, str) or len(description) > 100000:
+    if not isinstance(status,str) or status not in dict(Task.STATES) or priority not in ("low", "normal", "high") or not isinstance(description, str) or len(description) > 100000:
         return error("Invalid task fields")
     ref = body.get("reference")
     if ref is not None and (not isinstance(ref, dict) or set(ref) != {"provider", "external_id", "url"} or
@@ -109,6 +143,9 @@ def tasks_api(request):
 @require_http_methods(["GET", "PATCH"])
 def task_api(request, task_id):
     token = authenticate(request, "tasks:write" if request.method == "PATCH" else "tasks:read")
+    if isinstance(token,JsonResponse):
+        token["Retry-After"]="60"
+        return token
     if not token:
         return error("Unauthorized", 401)
     task = Task.objects.filter(pk=task_id, project__space=token.space).prefetch_related("external_references").first()
@@ -116,13 +153,14 @@ def task_api(request, task_id):
         return error("Task not found", 404)
     if request.method == "GET":
         return JsonResponse({"version": "1", "item": serialize_task(task)})
+    if len(request.body)>262144: return error("Request too large",413)
     try:
         body=json.loads(request.body)
     except (ValueError, UnicodeDecodeError):
         return error("Invalid JSON")
     if not isinstance(body, dict) or not body or set(body) - {"status", "title", "description", "priority"}:
         return error("Unsupported fields")
-    if "status" in body and body["status"] not in dict(Task.STATES):
+    if "status" in body and (not isinstance(body["status"],str) or body["status"] not in dict(Task.STATES)):
         return error("Invalid status")
     if "priority" in body and body["priority"] not in ("low", "normal", "high"):
         return error("Invalid priority")
@@ -130,8 +168,13 @@ def task_api(request, task_id):
         return error("Invalid title")
     if "description" in body and (not isinstance(body["description"], str) or len(body["description"]) > 100000):
         return error("Invalid description")
-    for k, v in body.items():
-        setattr(task,k,v.strip() if k=="title" else v)
-    task.save(update_fields=[*body.keys(), "updated"])
-    TaskEvent.objects.create(task=task, action=f"Updated via {token.name}")
+    with transaction.atomic():
+        task=Task.objects.select_for_update().get(pk=task.pk)
+        expected=request.headers.get("If-Unmodified-Since-Version")
+        if expected and expected != task.updated.isoformat():
+            return error("Task changed; reload before updating",409)
+        for k,v in body.items():
+            setattr(task,k,v.strip() if k=="title" else v)
+        task.save(update_fields=[*body.keys(),"updated"])
+        TaskEvent.objects.create(task=task,action=f"Updated via {token.name}")
     return JsonResponse({"version": "1", "item": serialize_task(task)})

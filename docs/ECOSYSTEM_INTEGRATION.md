@@ -17,3 +17,6 @@ Paperclip assigns and executes agent jobs; Workstead tracks backlog and sprint s
 ## Security and next contract version
 
 Rate limiting, pagination beyond 100 items, signed outbound events, credential expiry, fine-grained agent identities, task update idempotency/concurrency and OpenAPI are required before an internet-exposed production integration can be called fully hardened. The API is functional but is still an integration MVP. Never store another application's credentials in Workstead unless its administrator explicitly configures them.
+
+## Hardening increment
+New credentials expire after 90 days; legacy credentials retain their existing validity until revoked. Rotate by creating a replacement, updating the client and revoking the old credential. The task API enforces a 120-request fixed one-minute window per credential (429 with Retry-After), with row locking on PostgreSQL. GET supports limit (1–100), after (numeric task ID), status and project_id, and returns next_after or null. PATCH optionally accepts If-Unmodified-Since-Version containing the exact updated_at value returned by GET; stale updates return 409. JSON bodies above 256 KiB are rejected. SQLite concurrency and upstream request-size limits require deployment-specific verification.
