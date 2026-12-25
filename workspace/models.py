@@ -45,6 +45,7 @@ class TaskEvent(models.Model):
 
 # Integration models are defined separately to keep public API logic isolated.
 from .ecosystem import IntegrationToken, ExternalReference
+from .connect import ConnectCode
 
 class KnowledgePage(models.Model):
     project = models.ForeignKey(Project,on_delete=models.CASCADE,related_name="pages")

@@ -19,3 +19,6 @@ urlpatterns += [path("spaces/<int:space_id>/integrations/",integration_admin.cre
 
 from workspace import knowledge
 urlpatterns += [path("projects/<int:pk>/knowledge/",knowledge.index,name="knowledge_index"),path("projects/<int:pk>/knowledge/new/",knowledge.edit,name="knowledge_new"),path("projects/<int:pk>/knowledge/<int:page_id>/",knowledge.edit,name="knowledge_edit"),path("api/v1/projects/<int:pk>/pages/",knowledge.api),path("api/v1/projects/<int:pk>/pages/<int:page_id>/",knowledge.api)]
+
+from workspace import connect
+urlpatterns += [path("connect/",connect.approve,name="connect"),path("api/v1/connect/token/",connect.token_api)]

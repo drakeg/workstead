@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Connect an app{% endblock %}{% block content %}
+{% if problem %}<div class="setup"><h1>Connect an app</h1><p role="alert">{{ problem }}</p></div>
+{% else %}<div class="setup"><h1>Connect {{ app }}?</h1><p>It will be able to read and change projects, tickets and documentation in the workspace you pick.</p>
+<form method="post">{% csrf_token %}<input type="hidden" name="app" value="{{ app }}"><input type="hidden" name="return_to" value="{{ return_to }}"><input type="hidden" name="state" value="{{ state }}"><input type="hidden" name="challenge" value="{{ challenge }}">
+<p><label>Workspace <select name="space">{% for s in spaces %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></label></p>
+<p>You will go back to <strong>{{ address }}</strong>. Only continue if you started this there. You can disconnect it at any time.</p>
+<button name="decision" value="allow">Connect</button> <button class="secondary" name="decision" value="cancel">Cancel</button></form></div>{% endif %}{% endblock %}

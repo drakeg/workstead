@@ -28,3 +28,5 @@ Unreleased: projects API v1 (list with task and page counts, replay-safe create)
 Unreleased: Compose uses PostgreSQL 17 again. The automated move to 19 could not start: its image needs a different data folder and cannot open existing version 17 data.
 
 Unreleased: Vercel hosting needs only a connected Neon database. Production builds apply migrations, and the first visit goes straight to creating the administrator.
+
+Unreleased: apps connect with one click at /connect/ instead of a copied token, and stay connected while in use.

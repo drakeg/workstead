@@ -21,6 +21,8 @@ class IntegrationToken(models.Model):
     revoked_at = models.DateTimeField(null=True, blank=True)
     last_used_at = models.DateTimeField(null=True, blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
+    # Connected apps stay connected while they are in use.
+    renews = models.BooleanField(default=False)
     window_started = models.DateTimeField(null=True, blank=True)
     window_count = models.PositiveIntegerField(default=0)
 
@@ -33,10 +35,12 @@ class ExternalReference(models.Model):
     class Meta:
         constraints = [models.UniqueConstraint(fields=["task", "provider", "external_id"], name="unique_task_external_reference")]
 
-def create_integration_token(space, name, scopes, created_by):
+TOKEN_LIFETIME = timedelta(days=90)
+
+def create_integration_token(space, name, scopes, created_by, renews=False):
     raw = "ws_" + secrets.token_urlsafe(36)
     token = IntegrationToken.objects.create(space=space, name=name, scopes=",".join(sorted(set(scopes))),
-                                            created_by=created_by, expires_at=timezone.now()+timedelta(days=90), token_hash=hashlib.sha256(raw.encode()).hexdigest())
+                                            created_by=created_by, renews=renews, expires_at=timezone.now()+TOKEN_LIFETIME, token_hash=hashlib.sha256(raw.encode()).hexdigest())
     return token, raw
 
 def error(message, status=400):
@@ -65,7 +69,9 @@ def authenticate(request, scope):
             return error("Rate limit exceeded",429)
         token.window_count+=1
         token.last_used_at=now
-        token.save(update_fields=["window_started","window_count","last_used_at"])
+        if token.renews and token.expires_at:
+            token.expires_at=now+TOKEN_LIFETIME
+        token.save(update_fields=["window_started","window_count","last_used_at","expires_at"])
     return token
 
 def serialize_task(task):

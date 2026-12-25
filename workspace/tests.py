@@ -269,3 +269,62 @@ class HostedSettingsTests(TestCase):
             self.assertRedirects(self.client.get("/api/v1/tasks/"),"/installation/",fetch_redirect_response=False)
             self.assertContains(self.client.get("/installation/"),"a PostgreSQL database",status_code=503)
             self.assertEqual(self.client.get("/health/").status_code,503)
+
+
+class ConnectTests(TestCase):
+    def setUp(self):
+        import base64, hashlib
+        self.owner=get_user_model().objects.create_user('owner')
+        self.space=Space.objects.create(name='Studio')
+        self.member=Membership.objects.create(space=self.space,user=self.owner,role='owner')
+        self.verifier='v'*50
+        self.query={'app':'Paperclip','return_to':'http://localhost:3100/MAD/workstead','state':'s'*30,
+            'challenge':base64.urlsafe_b64encode(hashlib.sha256(self.verifier.encode()).digest()).rstrip(b'=').decode()}
+    def approve(self,**extra):
+        from urllib.parse import parse_qs, urlsplit
+        self.client.force_login(self.owner)
+        url=self.client.post('/connect/',{**self.query,'space':self.space.pk,'decision':'allow',**extra})['Location']
+        self.assertTrue(url.startswith(self.query['return_to']+'?'))
+        return {k:v[0] for k,v in parse_qs(urlsplit(url).query).items()}
+    def redeem(self,code,**extra):
+        import json
+        return self.client.post('/api/v1/connect/token/',data=json.dumps({'code':code,'verifier':self.verifier,'return_to':self.query['return_to'],**extra}),content_type='application/json')
+    def test_connect_use_renew_and_disconnect(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from .ecosystem import IntegrationToken
+        self.assertIn('/login/?next=',self.client.get('/connect/',self.query)['Location'])
+        self.client.force_login(self.owner)
+        self.assertContains(self.client.get('/connect/',self.query),'localhost:3100')
+        back=self.approve()
+        self.assertEqual(back['state'],self.query['state'])
+        response=self.redeem(back['code'])
+        self.assertEqual((response.status_code,response.json()['space']['name']),(201,'Studio'))
+        self.assertEqual(self.redeem(back['code']).status_code,400)
+        header={'HTTP_AUTHORIZATION':'Bearer '+response.json()['token']}
+        IntegrationToken.objects.update(expires_at=timezone.now()+timedelta(days=1))
+        self.assertEqual(self.client.get('/api/v1/projects/',**header).status_code,200)
+        self.assertGreater(IntegrationToken.objects.get().expires_at,timezone.now()+timedelta(days=89))
+        self.assertEqual(self.client.delete('/api/v1/connect/token/',**header).status_code,200)
+        self.assertEqual(self.client.get('/api/v1/projects/',**header).status_code,401)
+    def test_code_needs_its_verifier_address_time_and_owner(self):
+        from django.utils import timezone
+        from .connect import ConnectCode
+        self.assertEqual(self.redeem(self.approve()['code'],verifier='wrong').status_code,400)
+        self.assertEqual(self.redeem(self.approve()['code'],return_to='https://other.example/').status_code,400)
+        code=self.approve()['code']
+        ConnectCode.objects.update(expires_at=timezone.now())
+        self.assertEqual(self.redeem(code).status_code,400)
+        code=self.approve()['code']
+        self.member.role='viewer'; self.member.save()
+        self.assertEqual(self.redeem(code).status_code,400)
+        self.assertEqual(self.client.get('/connect/',self.query).status_code,403)
+    def test_only_safe_return_addresses_and_own_workspaces(self):
+        from .connect import ConnectCode
+        self.client.force_login(self.owner)
+        for bad in ('http://evil.example/','javascript:alert(1)','https://a@b.example/','https://a.example/?x=1','//evil.example','https://a.example\\@evil.example'):
+            self.assertEqual(self.client.get('/connect/',{**self.query,'return_to':bad}).status_code,400,bad)
+        other=Space.objects.create(name='Other')
+        self.assertEqual(self.client.post('/connect/',{**self.query,'space':other.pk,'decision':'allow'}).status_code,200)
+        self.assertFalse(ConnectCode.objects.exists())
+        self.assertIn('connect=cancelled',self.client.post('/connect/',{**self.query,'decision':'cancel'})['Location'])
