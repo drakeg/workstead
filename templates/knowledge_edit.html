@@ -1,7 +1,5 @@
-{% extends "base.html" %}{% block content %}
-<a href="{% url 'knowledge_index' project.pk %}">← Knowledge</a>
-<div class="page-heading"><h1>{{ page.title|default:"New page" }}</h1></div>
-<section class="panel">{% if conflict %}<p role="alert">Another editor saved a newer version. Copy your changes before reloading.</p>{% endif %}
-{% if write %}<form method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ page.version }}">{{ form.as_p }}<button>Save page</button></form>{% else %}<div style="white-space:pre-wrap">{{ page.body }}</div>{% endif %}</section>
-{% if page.pk %}<section class="panel"><h2>Revision history</h2>{% for revision in page.revisions.all reversed %}<details><summary>Version {{ revision.version }} · {{ revision.author }} · {{ revision.created }}</summary><strong>{{ revision.title }}</strong><div style="white-space:pre-wrap">{{ revision.body }}</div></details>{% endfor %}</section>{% endif %}
-{% endblock %}
+{% extends "base.html" %}{% block content %}{% include "project_head.html" with tab="docs" %}
+{% if conflict %}<p class="note" role="alert">Someone else saved a newer version. Copy your changes, then reload the page.</p>{% endif %}
+<section class="panel pad">{% if write %}<form class="form" method="post">{% csrf_token %}<input type="hidden" name="version" value="{{ page.version }}">{{ form.as_p }}<div class="actions"><button>Save page</button><a class="button secondary" href="{% url 'knowledge_index' project.pk %}">Cancel</a></div></form>{% else %}<h2>{{ page.title }}</h2><div class="prose">{{ page.body }}</div>{% endif %}</section>
+{% if page.pk and page.revisions.exists %}<section class="panel"><div class="panel-head"><h2>Earlier versions</h2></div>{% for revision in page.revisions.all reversed %}<details><summary>Version {{ revision.version }} <small>· {{ revision.author }} · {{ revision.created|date:"j M Y, H:i" }}</small></summary><div class="prose"><strong>{{ revision.title }}</strong>
+{{ revision.body }}</div></details>{% endfor %}</section>{% endif %}{% endblock %}

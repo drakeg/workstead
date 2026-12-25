@@ -21,6 +21,15 @@ Rate limiting, pagination beyond 100 items, signed outbound events, credential e
 ## Hardening increment
 New credentials expire after 90 days; legacy credentials retain their existing validity until revoked. Rotate by creating a replacement, updating the client and revoking the old credential. The task API enforces a 120-request fixed one-minute window per credential (429 with Retry-After), with row locking on PostgreSQL. GET supports limit (1–100), after (numeric task ID), status and project_id, and returns next_after or null. PATCH optionally accepts If-Unmodified-Since-Version containing the exact updated_at value returned by GET; stale updates return 409. JSON bodies above 256 KiB are rejected. SQLite concurrency and upstream request-size limits require deployment-specific verification.
 
+## Connect button
+An app can connect without anyone copying a token.
+
+1. The app makes a random `state` and `verifier`, and sends the person to `/connect/` with `app`, `return_to`, `state` and `challenge` (the unpadded base64url SHA-256 of `verifier`). `return_to` is HTTPS, or HTTP on localhost, without a query.
+2. A workspace owner or admin signs in, picks a workspace and approves. They return with `connect=approved`, `code` and `state`, or `connect=cancelled`.
+3. The app's server sends `code`, `verifier` and `return_to` to `POST /api/v1/connect/token/` within five minutes and receives the token. A code works once.
+
+These tokens renew for 90 days each time they are used. `DELETE /api/v1/connect/token/` with the token disconnects. Owners can also revoke it on the Integrations page.
+
 ## Projects
 `GET /api/v1/projects/` (`tasks:read`) returns up to 100 projects in ID order with the workspace name, task counts by status and the number of documentation pages. It takes `after` and returns `next_after`. `POST /api/v1/projects/` (`projects:write`) takes only `name`. Sending the same name again returns the existing project with `replayed: true`.
 

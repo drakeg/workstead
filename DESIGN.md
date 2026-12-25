@@ -10,3 +10,6 @@ Reference: https://igorsyrbu.github.io/openboard/ — persistent project navigat
 
 ## Approved visual baseline
 The Workbench design merged in PR #13 is the approved visual baseline. Preserve its existing palette, typography, sidebar, navigation, spacing, component styling and overall layout. New functionality must reuse existing visual patterns. Do not introduce a redesign or global theme changes without explicit owner approval. Accessibility and functional fixes should be narrowly scoped and preserve the visual identity.
+
+## Layout rules (owner asked for this fix, December 2026)
+The palette, sidebar and typography above stay. Every page has one heading with its main action beside it, then tabs for sibling pages (workspace: Projects, Connected apps; project: Tasks, Documentation). No loose links above headings. Panels hold lists edge to edge and pad everything else. Forms use the `form` class, with full-width fields and actions at the end. One green button per view; others are secondary. On phones the sidebar is a single bar with a Menu button. Check rendered desktop and phone views before merging.

@@ -1,0 +1,2 @@
+<div class="page-head"><h1>{{ project.name }}</h1>{% if write and tab == "board" %}<a class="button" href="{% url 'new' project.pk %}">New task</a>{% elif write and tab == "docs" and not page %}<a class="button" href="{% url 'knowledge_new' project.pk %}">New page</a>{% endif %}</div>
+<nav class="tabs" aria-label="Project pages"><a href="{% url 'board' project.pk %}" {% if tab == "board" %}aria-current="page"{% endif %}>Tasks</a><a href="{% url 'knowledge_index' project.pk %}" {% if tab == "docs" %}aria-current="page"{% endif %}>Documentation</a></nav>
