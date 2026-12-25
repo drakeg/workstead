@@ -244,30 +244,28 @@ class IntegrationAPITests(TestCase):
 class HostedSettingsTests(TestCase):
     def load(self,**extra):
         import os, subprocess, sys, json
-        env={k:v for k,v in os.environ.items() if not k.startswith(("DB_","PG","VERCEL")) and k not in ("DEBUG","SECRET_KEY","PRODUCTION","ALLOWED_HOSTS","SETUP_CODE")}
-        code="import json,app.settings as s;print(json.dumps([s.MISSING_SETTINGS,s.ALLOWED_HOSTS,s.CSRF_TRUSTED_ORIGINS,s.DATABASES['default']['HOST'] if 'HOST' in s.DATABASES['default'] else None,s.SECURE_SSL_REDIRECT,len(s.SECRET_KEY)]))"
+        env={k:v for k,v in os.environ.items() if not k.startswith(("DB_","PG","VERCEL")) and k not in ("DEBUG","SECRET_KEY","PRODUCTION","ALLOWED_HOSTS")}
+        code="import json,app.settings as s;print(json.dumps([s.MISSING_SETTINGS,s.ALLOWED_HOSTS,s.CSRF_TRUSTED_ORIGINS,s.DATABASES['default']['HOST'] if 'HOST' in s.DATABASES['default'] else None,s.SECURE_SSL_REDIRECT,s.SECRET_KEY]))"
         return json.loads(subprocess.run([sys.executable,"-c",code],env={**env,"VERCEL":"1","VERCEL_PROJECT_PRODUCTION_URL":"work.vercel.app",**extra},capture_output=True,text=True,check=True).stdout)
     def test_vercel_configures_itself(self):
         missing,hosts,origins,host,ssl,_=self.load(SECRET_KEY="x"*50,PGHOST="db.neon.tech",PGUSER="u",PGPASSWORD="p",PGDATABASE="d")
         self.assertEqual(missing,[])
         self.assertIn("work.vercel.app",hosts)
         self.assertEqual((origins,host,ssl),(["https://work.vercel.app"],"db.neon.tech",True))
-    def test_vercel_names_what_is_missing_and_never_uses_a_known_secret(self):
-        missing,*_,length=self.load()
-        self.assertEqual(len(missing),2)
-        self.assertGreaterEqual(length,50)
+    def test_vercel_needs_only_a_database(self):
+        missing,*_,key=self.load()
+        self.assertEqual(missing,["a PostgreSQL database"])
+        self.assertNotEqual(key,self.load()[-1])
+        neon={"PGHOST":"db.neon.tech","PGPASSWORD":"a-long-private-password"}
+        missing,*_,key=self.load(**neon)
+        self.assertEqual(missing,[])
+        self.assertEqual(key,self.load(**neon)[-1])
+        self.assertNotEqual(key,self.load(**{**neon,"PGPASSWORD":"another-private-password"})[-1])
+        self.assertGreaterEqual(len(key),50)
+        self.assertNotIn(neon["PGPASSWORD"],key)
+        self.assertEqual(len(self.load(PGHOST="db",PGPASSWORD="short")[0]),1)
     def test_unconfigured_site_serves_only_its_diagnosis(self):
         with self.settings(MISSING_SETTINGS=["a PostgreSQL database"]):
             self.assertRedirects(self.client.get("/api/v1/tasks/"),"/installation/",fetch_redirect_response=False)
             self.assertContains(self.client.get("/installation/"),"a PostgreSQL database",status_code=503)
             self.assertEqual(self.client.get("/health/").status_code,503)
-    def test_first_administrator_needs_the_setup_code(self):
-        data={"username":"firstadmin","email":"admin@example.com","workspace_name":"My team","password1":"Strong-setup-987!","password2":"Strong-setup-987!"}
-        with self.settings(SETUP_CODE_REQUIRED=True,SETUP_CODE=""):
-            self.assertEqual(self.client.post("/setup/",data).status_code,503)
-        with self.settings(SETUP_CODE_REQUIRED=True,SETUP_CODE="right-code"):
-            for code in ({},{"setup_code":"wrong"}):
-                self.assertEqual(self.client.post("/setup/",{**data,**code}).status_code,200)
-            self.assertFalse(get_user_model().objects.exists())
-            self.assertEqual(self.client.post("/setup/",{**data,"setup_code":"right-code"}).status_code,302)
-        self.assertTrue(get_user_model().objects.filter(username="firstadmin",is_superuser=True).exists())

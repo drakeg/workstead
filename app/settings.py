@@ -1,19 +1,19 @@
 import os
 from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
-# Vercel sets VERCEL=1. Its hostnames, HTTPS and proxy are known, so only the
-# database and two secrets are left to add. Anything missing is named on
-# /installation/ and nothing else is served.
+# Vercel sets VERCEL=1. Its hostnames, HTTPS and proxy are known, so a connected
+# database is all the site needs before the first administrator signs up.
 HOSTED = os.getenv("VERCEL") == "1"
 MISSING_SETTINGS = []
 SECRET_KEY = os.environ.get("SECRET_KEY") or ("" if HOSTED else "test-only")
-if HOSTED and len(SECRET_KEY) < 50:
-    import secrets
-    SECRET_KEY = secrets.token_urlsafe(50)
-    MISSING_SETTINGS.append("SECRET_KEY (at least 50 random characters)")
-# The first administrator on a public site must know this code.
-SETUP_CODE = os.getenv("SETUP_CODE", "")
-SETUP_CODE_REQUIRED = HOSTED or bool(SETUP_CODE)
+if not SECRET_KEY:
+    import hashlib, hmac, secrets
+    # Nobody has to make up or store a key: the private database password gives
+    # every instance the same one. Changing that password only signs people out.
+    database_password = os.getenv("DB_PASSWORD") or os.getenv("PGPASSWORD", "")
+    SECRET_KEY = hmac.new(database_password.encode(), b"workstead.secret-key.v1", hashlib.sha512).hexdigest() if len(database_password) >= 12 else secrets.token_urlsafe(50)
+    if (os.getenv("DB_HOST") or os.getenv("PGHOST")) and len(database_password) < 12:
+        MISSING_SETTINGS.append("a database password of at least 12 characters")
 DEBUG = os.environ.get("DEBUG") == "1"
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*" if DEBUG else "localhost,127.0.0.1").split(",")
 VERCEL_HOSTS = [h for h in (os.getenv(n) for n in ("VERCEL_PROJECT_PRODUCTION_URL","VERCEL_BRANCH_URL","VERCEL_URL")) if h] if HOSTED else []

@@ -166,20 +166,8 @@ def setup_required():
 def setup(request):
     if not setup_required():
         return redirect("/login/")
-    from django.conf import settings
-    if settings.SETUP_CODE_REQUIRED and not settings.SETUP_CODE:
-        return render(request,"setup.html",{"code_missing":True},status=503)
     form = SetupForm(request.POST or None)
-    if settings.SETUP_CODE_REQUIRED:
-        form.fields["setup_code"] = forms.CharField(widget=forms.PasswordInput,help_text="The SETUP_CODE value from this site's hosting settings.")
-        form.order_fields(["setup_code"])
-    valid = request.method == "POST" and form.is_valid()
-    if valid and settings.SETUP_CODE_REQUIRED:
-        from django.utils.crypto import constant_time_compare
-        if not constant_time_compare(form.cleaned_data["setup_code"],settings.SETUP_CODE):
-            form.add_error("setup_code","That setup code is not right.")
-            valid = False
-    if valid:
+    if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             # Conditional update serializes concurrent bootstrap attempts on the singleton.
             if get_user_model().objects.exists() or not Installation.objects.filter(pk=1,initialized=False).update(initialized=True):
