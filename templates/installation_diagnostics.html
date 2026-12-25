@@ -2,6 +2,7 @@
 <h1>Workstead installation</h1>
 {% if installation_status == "ready" %}<p>Database connection and schema are ready.</p><a href="/">Continue</a>
 {% elif installation_status == "migration_required" %}<p>The database is reachable but requires initialization or an upgrade. Contact the installation operator before continuing.</p>
+{% elif installation_status == "configuration_required" %}<p>This site still needs:</p><ul>{% for item in missing_settings %}<li>{{ item }}</li>{% endfor %}</ul><p>Add them in the hosting settings, then redeploy.</p>
 {% else %}<p>The database is unavailable. Check the installation's database connection and try again.</p>{% endif %}
 <p><a href="/installation/">Check again</a></p>
 </main></body></html>

@@ -26,3 +26,5 @@ Unreleased: project knowledge pages and versioned agent documentation API with h
 Unreleased: projects API v1 (list with task and page counts, replay-safe create) with a separate projects:write permission, used by the Workstead app for Paperclip.
 
 Unreleased: Compose uses PostgreSQL 17 again. The automated move to 19 could not start: its image needs a different data folder and cannot open existing version 17 data.
+
+Unreleased: Vercel hosting needs only a connected Neon database. Production builds apply migrations, and the first visit goes straight to creating the administrator.

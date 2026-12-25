@@ -139,6 +139,9 @@ def member_remove(request,pk,member_id):
 def health(request):
     from django.db import connection
     from django.http import JsonResponse
+    from django.conf import settings
+    if settings.MISSING_SETTINGS:
+        return JsonResponse({"status":"unavailable"},status=503)
     try:
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")

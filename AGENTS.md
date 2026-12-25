@@ -10,7 +10,7 @@ Apply Creative Studio and Avoid AI Design skills when available; use DESIGN.md a
 Maintain README, SPRINTS, BACKLOG, CONTRIBUTING, RELEASES and relevant docs in every feature PR. Verify actual manifests before adding badges; use dynamic CI/release/license/issues/PR badges and never hardcode passing status. Keep badges compact and avoid duplicates.
 Use semantic versioning once releases begin; document migrations and breaking changes. Do not invent customer feedback or validation.
 
-Every fresh installation must provide browser-based first administrator setup, protected by a persistent atomic one-time guard. Never ship default administrator credentials. Existing accounts must not be modified by bootstrap.
+Every fresh installation must provide browser-based first administrator setup, protected by a persistent atomic one-time guard. Never ship default administrator credentials. Existing accounts must not be modified by bootstrap. Setup goes straight to creating the administrator: never add setup codes, setup tokens or keys the owner has to make up, find or remember.
 
 Configuration standard: ordinary application settings must be database-backed and editable through an authorized GUI. First-run installation must detect missing configuration, validate and persist it, and bootstrap the administrator. Infrastructure bootstrap inputs are exceptional and must be documented; never store credentials in ephemeral serverless files. Database changes require a verified migration and recovery path.
 

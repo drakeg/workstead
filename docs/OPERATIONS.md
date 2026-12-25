@@ -9,7 +9,13 @@ Database data lives in the Compose data volume. Do not run down -v unless delibe
 Gunicorn, static serving and /health/ are implemented. For production set PRODUCTION=1, DEBUG=0, a strong SECRET_KEY, explicit ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS. Enable TRUST_PROXY=1 only behind a trusted proxy that strips incoming forwarded headers. TLS termination, secret injection, migration procedure, backups and restore drill still require deployment validation. Test external database configuration and document supported engines. Document upgrade and rollback before pilot. These are outstanding tasks, not current capabilities.
 
 ## Vercel deployment
-Select Django framework and repository root. Python 3.12 and the WSGI entrypoint are declared in version control. Configure an external persistent PostgreSQL database using DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD. SQLite is not suitable for serverless persistence. Set SECRET_KEY (at least 50 random characters), DEBUG=0, PRODUCTION=1, ALLOWED_HOSTS (your exact deployment hostnames), CSRF_TRUSTED_ORIGINS (HTTPS origins), and TRUST_PROXY=1 when behind Vercel's trusted HTTPS proxy. Run migrations once from a trusted operator environment connected to the intended database before serving requests; do not run migrations on every function invocation. Protect the initial deployment until first administrator setup is complete. Never commit credentials. Hosted deployment remains unverified until the build and runtime checks pass.
+1. In the Vercel project, open Storage and connect a Neon Postgres database to **Production**. Its settings are picked up by themselves. Any other PostgreSQL works with DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD (at least 12 characters).
+2. Redeploy. The production build applies database migrations before the new version goes live; preview builds never touch the database.
+3. Open the site and create the administrator. Do this straight away: the page belongs to whoever uses it first, and closes after the first account.
+
+There is no setup code and no key to make up. The signing key comes from the private database password unless SECRET_KEY is set.
+
+Hostnames, HTTPS, secure cookies and proxy headers are set automatically on Vercel. Add ALLOWED_HOSTS and CSRF_TRUSTED_ORIGINS only for a custom domain. Until a database is connected, every page leads to /installation/, which names what is missing. A failed migration fails the build and leaves the current version running. Back up the database before a release with a destructive migration.
 
 General application settings are available at /settings/ to system administrators. Database bootstrap remains deployment-configured until the protected installer and durable configuration adapters are implemented. Do not expose an unclaimed installer publicly.
 
