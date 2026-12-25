@@ -328,3 +328,8 @@ class ConnectTests(TestCase):
         self.assertEqual(self.client.post('/connect/',{**self.query,'space':other.pk,'decision':'allow'}).status_code,200)
         self.assertFalse(ConnectCode.objects.exists())
         self.assertIn('connect=cancelled',self.client.post('/connect/',{**self.query,'decision':'cancel'})['Location'])
+    def test_due_date_uses_a_date_picker_and_keeps_its_value(self):
+        from datetime import date
+        self.client.force_login(self.owner)
+        task=Task.objects.create(project=Project.objects.create(space=self.space,name='Site'),title='Launch',due=date(2027,1,5))
+        self.assertContains(self.client.get(f'/projects/{task.project_id}/tasks/{task.pk}/'),'<input type="date" name="due" value="2027-01-05" id="id_due">',html=True)

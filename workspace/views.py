@@ -6,7 +6,7 @@ from django.forms import modelform_factory
 from django.db.models import Count, Q
 from django.utils import timezone
 from .models import Space, Membership, Project, Task, TaskEvent
-TaskForm = modelform_factory(Task,fields=["title","description","status","priority","due","assignee","labels"])
+TaskForm = modelform_factory(Task,fields=["title","description","status","priority","due","assignee","labels"],widgets={"due":forms.DateInput(format="%Y-%m-%d",attrs={"type":"date"})})
 def projects(user):
     return Project.objects.filter(space__membership__user=user)
 def writable(user,project):
