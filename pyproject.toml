@@ -11,3 +11,6 @@ dependencies = [
 
 [tool.vercel]
 entrypoint = "app.wsgi:application"
+
+[tool.vercel.scripts]
+build = "python vercel_build.py"
