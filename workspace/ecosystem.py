@@ -178,3 +178,47 @@ def task_api(request, task_id):
         task.save(update_fields=[*body.keys(),"updated"])
         TaskEvent.objects.create(task=task,action=f"Updated via {token.name}")
     return JsonResponse({"version": "1", "item": serialize_task(task)})
+
+def serialize_project(project):
+    return {"id": str(project.pk), "name": project.name, "pages": project.page_count,
+            "tasks": {state: getattr(project, "count_"+state) for state, _ in Task.STATES}}
+
+def counted_projects(space):
+    counts = {"count_"+state: models.Count("task", filter=Q(task__status=state), distinct=True) for state, _ in Task.STATES}
+    return Project.objects.filter(space=space).annotate(page_count=models.Count("pages", distinct=True), **counts)
+
+@csrf_exempt
+@require_http_methods(["GET", "POST"])
+def projects_api(request):
+    token = authenticate(request, "projects:write" if request.method == "POST" else "tasks:read")
+    if isinstance(token, JsonResponse):
+        token["Retry-After"] = "60"
+        return token
+    if not token:
+        return error("Unauthorized", 401)
+    if request.method == "GET":
+        try:
+            after = int(request.GET.get("after", 0))
+            if after < 0: raise ValueError()
+        except ValueError:
+            return error("Invalid cursor")
+        rows = list(counted_projects(token.space).filter(pk__gt=after).order_by("pk")[:101])
+        return JsonResponse({"version": "1", "space": {"id": str(token.space.pk), "name": token.space.name},
+                             "items": [serialize_project(p) for p in rows[:100]], "next_after": str(rows[99].pk) if len(rows) > 100 else None})
+    if len(request.body) > 262144: return error("Request too large", 413)
+    try:
+        body = json.loads(request.body)
+    except (ValueError, UnicodeDecodeError):
+        return error("Invalid JSON")
+    if not isinstance(body, dict) or set(body) != {"name"}:
+        return error("Unsupported fields")
+    name = body["name"]
+    if not isinstance(name, str) or not 0 < len(name.strip()) <= 120:
+        return error("Invalid name")
+    with transaction.atomic():
+        # Lock the workspace so a retried request returns the project it already made.
+        Space.objects.select_for_update().get(pk=token.space.pk)
+        existing = Project.objects.filter(space=token.space, name=name.strip()).order_by("pk").first()
+        project = existing or Project.objects.create(space=token.space, name=name.strip())
+    item = serialize_project(counted_projects(token.space).get(pk=project.pk))
+    return JsonResponse({"version": "1", "item": item, "replayed": bool(existing)}, status=200 if existing else 201)

@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:19
+    image: postgres:17
     environment:
       POSTGRES_DB: ${DB_NAME:-workstead}
       POSTGRES_USER: ${DB_USER:-workstead}

@@ -213,3 +213,29 @@ class IntegrationAPITests(TestCase):
         self.assertContains(self.client.get(f'/projects/{self.project.pk}/knowledge/{page.pk}/'),'Verify health')
         self.assertEqual(self.client.post(f'/projects/{self.project.pk}/knowledge/{page.pk}/',{'title':'Runbook','body':'Human update','version':2}).status_code,302)
         self.assertEqual(page.revisions.count(),3)
+
+    def test_projects_api_lists_creates_and_stays_in_its_workspace(self):
+        import json
+        from .ecosystem import create_integration_token
+        from .models import KnowledgePage
+        Task.objects.create(project=self.project,title='Open',status='todo')
+        Task.objects.create(project=self.project,title='Closed',status='done')
+        KnowledgePage.objects.create(project=self.project,title='One')
+        KnowledgePage.objects.create(project=self.project,title='Two')
+        url='/api/v1/projects/'
+        _, read=create_integration_token(self.space,'reader',['tasks:read'],self.owner)
+        _, write=create_integration_token(self.space,'writer',['tasks:read','projects:write'],self.owner)
+        header=lambda raw: {'HTTP_AUTHORIZATION':'Bearer '+raw}
+        post=lambda raw,body: self.client.post(url,data=json.dumps(body),content_type='application/json',**header(raw))
+        items=self.client.get(url,**header(read)).json()['items']
+        self.assertEqual([i['id'] for i in items],[str(self.project.pk)])
+        self.assertEqual(items[0]['pages'],2)
+        self.assertEqual(items[0]['tasks'],{'backlog':0,'todo':1,'doing':0,'done':1})
+        self.assertEqual(self.client.get(url).status_code,401)
+        self.assertEqual(post(read,{'name':'No'}).status_code,401)
+        first=post(write,{'name':' Website '})
+        self.assertEqual(first.status_code,201)
+        again=post(write,{'name':'Website'})
+        self.assertEqual((again.status_code,again.json()['replayed'],again.json()['item']['id']),(200,True,first.json()['item']['id']))
+        self.assertEqual(post(write,{'name':''}).status_code,400)
+        self.assertEqual(post(write,{'name':'x','space':1}).status_code,400)
