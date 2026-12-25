@@ -9,3 +9,5 @@ document.querySelectorAll("[data-status]").forEach(column => {
   const before = document.createElement("input"); before.type="hidden"; before.name="before"; before.value=e.target.closest("[data-task]")?.dataset.task || ""; form.append(before); form.submit();
  });
 });
+document.documentElement.classList.add("js");
+document.querySelectorAll(".card-foot select").forEach(select => select.addEventListener("change", () => select.form.submit()));

@@ -30,3 +30,5 @@ Unreleased: Compose uses PostgreSQL 17 again. The automated move to 19 could not
 Unreleased: Vercel hosting needs only a connected Neon database. Production builds apply migrations, and the first visit goes straight to creating the administrator.
 
 Unreleased: apps connect with one click at /connect/ instead of a copied token, and stay connected while in use.
+
+Unreleased: cleaner layout on every page, with tabs for documentation and connected apps, a compact board and a phone menu.

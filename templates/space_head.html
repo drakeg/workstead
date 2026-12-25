@@ -1,0 +1,2 @@
+<div class="page-head"><div><h1>{{ space.name }}</h1></div>{% if can_manage and tab == "projects" and space_projects %}<a class="button" href="{% url 'project_create' space.pk %}">New project</a>{% endif %}</div>
+{% if can_manage %}<nav class="tabs" aria-label="Workspace pages"><a href="{% url 'space' space.pk %}" {% if tab == "projects" %}aria-current="page"{% endif %}>Projects</a><a href="{% url 'integration_credentials' space.pk %}" {% if tab == "apps" %}aria-current="page"{% endif %}>Connected apps</a></nav>{% endif %}

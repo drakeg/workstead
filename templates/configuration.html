@@ -1,6 +1,1 @@
-{% extends "base.html" %}{% block content %}
-<h1>Administration · General settings</h1>
-<p>Configure this installation. Changes are stored in the application database.</p>
-<form method="post">{% csrf_token %}{{ form.as_p }}<button>Save settings</button></form>
-<p><a href="/admin/auth/user/">Manage user accounts</a></p>
-{% endblock %}
+{% extends "base.html" %}{% block content %}<div class="page-head"><h1>Settings</h1><a class="button secondary" href="/admin/auth/user/">Manage user accounts</a></div><section class="panel pad narrow"><form class="form" method="post">{% csrf_token %}{{ form.as_p }}<div class="actions"><button>Save settings</button></div></form></section>{% endblock %}
