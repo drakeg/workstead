@@ -19,7 +19,7 @@ def home(request):
 @login_required
 def board(request,pk):
     project=get_object_or_404(projects(request.user),pk=pk)
-    items=project.task_set.select_related("assignee").order_by("position","pk")
+    items=project.task_set.select_related("assignee").prefetch_related("external_references").order_by("position","pk")
     query=request.GET.get("q","").strip()
     if query: items=items.filter(Q(title__icontains=query)|Q(description__icontains=query)|Q(labels__icontains=query))
     return render(request,"board.html",{"project":project,"projects":projects(request.user),"columns":[(key,label,items.filter(status=key)) for key,label in Task.STATES],"write":writable(request.user,project),"items":items,"query":query,"list_view":request.GET.get("view")=="list"})
