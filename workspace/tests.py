@@ -1,3 +1,4 @@
+import json
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from .models import Space, Membership, Project, Task
@@ -240,6 +241,45 @@ class IntegrationAPITests(TestCase):
         self.assertEqual(post(write,{'name':''}).status_code,400)
         self.assertEqual(post(write,{'name':'x','space':1}).status_code,400)
 
+
+class LinkedTaskTests(TestCase):
+    def setUp(self):
+        from .ecosystem import create_integration_token
+        get_user_model().objects.create_user('owner')
+        self.space=Space.objects.create(name='Studio')
+        self.project=Project.objects.create(space=self.space,name='Site')
+        self.tasks=[Task.objects.create(project=self.project,title=t) for t in ('One','Two')]
+        self.auth={'HTTP_AUTHORIZATION':'Bearer '+create_integration_token(self.space,'Paperclip',['tasks:read','tasks:write'],None)[1]}
+        self.reader={'HTTP_AUTHORIZATION':'Bearer '+create_integration_token(self.space,'Reader',['tasks:read'],None)[1]}
+    def link(self,task,external_id='MAD-1',auth=None,provider='paperclip'):
+        return self.client.put(f'/api/v1/tasks/{task.pk}/references/{provider}/',data=json.dumps({'external_id':external_id,'url':''}),content_type='application/json',**(auth or self.auth))
+    def test_link_replace_and_unlink(self):
+        one,two=self.tasks
+        before=one.updated
+        self.assertEqual(self.link(one).json()['item']['references'],[{'provider':'paperclip','external_id':'MAD-1','url':''}])
+        one.refresh_from_db(); self.assertGreater(one.updated,before)
+        self.assertEqual(self.link(one).status_code,200)
+        self.assertEqual(self.link(two).status_code,409)
+        self.assertEqual([r['external_id'] for r in self.link(one,'MAD-2').json()['item']['references']],['MAD-2'])
+        self.assertEqual(self.link(two).status_code,200)
+        self.assertEqual(self.client.delete(f'/api/v1/tasks/{one.pk}/references/paperclip/',**self.auth).json()['item']['references'],[])
+    def test_links_are_checked_and_stay_in_their_workspace(self):
+        foreign=Task.objects.create(project=Project.objects.create(space=Space.objects.create(name='Other'),name='X'),title='Private')
+        self.assertEqual(self.link(foreign).status_code,404)
+        self.assertEqual(self.link(self.tasks[0],auth=self.reader).status_code,401)
+        self.assertEqual(self.link(self.tasks[0],provider='other').status_code,404)
+        self.assertEqual(self.link(self.tasks[0],'').status_code,400)
+    def test_linked_and_changed_filters(self):
+        from urllib.parse import quote
+        one,two=self.tasks
+        self.link(one)
+        ids=lambda query: [t['id'] for t in self.client.get('/api/v1/tasks/?'+query,**self.reader).json()['items']]
+        self.assertEqual(ids('provider=paperclip'),[str(one.pk)])
+        self.assertEqual(ids('provider=paperclip&external_id=MAD-9'),[])
+        one.refresh_from_db()
+        self.assertEqual(ids('updated_since='+quote(one.updated.isoformat())),[str(one.pk)])
+        for bad in ('nope','2026-01-01T00:00:00','2026-99-01T00:00:00Z'):
+            self.assertEqual(self.client.get('/api/v1/tasks/?updated_since='+bad,**self.reader).status_code,400,bad)
 
 class HostedSettingsTests(TestCase):
     def load(self,**extra):

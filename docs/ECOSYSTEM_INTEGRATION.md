@@ -30,6 +30,13 @@ An app can connect without anyone copying a token.
 
 These tokens renew for 90 days each time they are used. `DELETE /api/v1/connect/token/` with the token disconnects. Owners can also revoke it on the Integrations page.
 
+## Linked tasks
+`PUT /api/v1/tasks/<id>/references/<provider>/` (`tasks:write`) with `external_id` and `url` (HTTPS or empty) links a task to one record in `paperclip`, `tickets` or `github`, replacing that provider's earlier link. It returns 409 when another task in the workspace already has that record. `DELETE` removes the link. Both count as a change to the task.
+
+`GET /api/v1/tasks/` also takes `provider`, `external_id` and `updated_since` (ISO 8601 with an offset, inclusive), so an app can ask only for linked tasks that changed.
+
+The Workstead app for Paperclip uses these to keep a linked task and ticket open or closed together. Workstead makes no outgoing calls.
+
 ## Projects
 `GET /api/v1/projects/` (`tasks:read`) returns up to 100 projects in ID order with the workspace name, task counts by status and the number of documentation pages. It takes `after` and returns `next_after`. `POST /api/v1/projects/` (`projects:write`) takes only `name`. Sending the same name again returns the existing project with `replayed: true`.
 
